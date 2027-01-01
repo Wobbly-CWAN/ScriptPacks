@@ -29,7 +29,9 @@ Start place number 1 has the values of the race:
 |---|---|---|
 | `vehicle` | what everybody drives first, such as `sports_car` | `sports_car` |
 | `circuit` | `true`: from the last checkpoint on to the first, which is also the finish | the last checkpoint is the finish |
-| `laps` | how many laps of a circuit | 1 |
+| `laps` | how many laps of a circuit, a whole number | 1 |
+
+When a `vehicle` value isn't the name of a vehicle, the race doesn't start and the message names the marker and the value. The names are in [WobblyScript's list](https://github.com/Wobbly-CWAN/WobblyScript/blob/main/docs/spawn-ids.md).
 
 ## Players without mods
 

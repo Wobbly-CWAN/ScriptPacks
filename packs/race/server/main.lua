@@ -19,6 +19,17 @@ local things = use("mapoverlay.things")
 local FINISH_SECONDS, RACE_SECONDS = 60, 900           -- after the first one is there; for the whole race
 local START_SECONDS = 20                               -- how long the start waits for everybody's vehicle
 
+local function is_vehicle(name)
+  for _, kind in ipairs(world.kinds()) do
+    if kind.is_vehicle and kind.kind == name then return true end
+  end
+  return false
+end
+local function no_vehicle(tag, number, name)
+  return "The marker with the tag " .. tag .. " and number " .. number .. ' has the vehicle "' .. tostring(name) ..
+    '". There is no such vehicle. Names look like sports_car'
+end
+
 -- The course, or nil and why. Checkpoints are in order; vehicles and places go by the checkpoint's number.
 local function read_course()
   local starts, checkpoints = things.tagged("start"), things.tagged("checkpoint", "area")
@@ -27,6 +38,10 @@ local function read_course()
   local values = starts[1].values
   local course = { starts = starts, checkpoints = checkpoints, podium = things.tagged("podium")[1],
     laps = values.circuit and values.laps or 1, vehicle = values.vehicle or "sports_car", vehicles = {}, places = {} }
+  if not is_vehicle(course.vehicle) then return nil, no_vehicle("start", starts[1].number or 1, course.vehicle) end
+  if type(course.laps) ~= "number" or course.laps < 1 or course.laps % 1 ~= 0 then
+    return nil, "The value laps of the first start marker has to be a whole number, 1 or more"
+  end
   course.passes = values.circuit and course.laps * #checkpoints + 1 or #checkpoints
   for i, checkpoint in ipairs(checkpoints) do
     if checkpoint.number ~= i then return nil, "Number the checkpoints 1, 2, 3 and so on: " .. i .. " is missing or there twice" end
@@ -38,6 +53,7 @@ local function read_course()
   end
   for _, place in ipairs(things.tagged("change")) do
     if not (place.number and place.values.vehicle) then return nil, "Each marker with the tag change needs a number and the value vehicle" end
+    if not is_vehicle(place.values.vehicle) then return nil, no_vehicle("change", place.number, place.values.vehicle) end
     course.places[place.number], course.vehicles[place.number] = place.position, place.values.vehicle
   end
   return course
@@ -126,7 +142,7 @@ modes.register{ on_start = function()
   end
 
   players.joined:connect(function(player)              -- also runs for everyone already here
-    if started then player:banner("A race is on. You drive in the next one") else enter(player) end
+    if started then player:status("A race is on. You drive in the next one") else enter(player) end
   end)
   players.unseated:connect(function(player)            -- got out or was thrown out
     if racers[player.id] then drive(racers[player.id]) end

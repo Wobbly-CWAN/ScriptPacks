@@ -187,7 +187,7 @@ namespace ScriptPacks.Tests
             Expect.That(!s.Rig.S.Anchors.Holds(1) && !s.Rig.S.Anchors.Holds(2), "held after Go!");
             s.Join(3);
             s.Seconds(8);
-            s.Heard("A race is on. You drive in the next one");
+            Expect.Equal("A race is on. You drive in the next one", Status(s, 3), "a latecomer's line");
             Expect.That(Car(s, 3) == null, "a car for a latecomer");
             s.NoErrors();
         }
@@ -415,6 +415,25 @@ namespace ScriptPacks.Tests
             s.Heard("Alice finishes in place 1");
             Expect.Equal(0, s.Alive("foam_half_oblong").Count, "blocks");
             Expect.That(!s.Rig.S.Anchors.Holds(1), "held after a blocked podium");
+        }
+
+        // A name that is no vehicle: one message with the marker and the value, and nothing starts.
+        [Case]
+        private static void RC17()
+        {
+            void Refused(string why, Action<List<MapThing>> change)
+            {
+                var map = Course(3, circuit: true);
+                change(map);
+                var s = Race(map);
+                Expect.That(!s.Running && s.Host.Feeds.Count(f => f.Contains(why)) == 1, "not once \"" + why + "\": " + string.Join(" / ", s.Host.Feeds));
+                Expect.Equal(0, s.Host.Objects.Count, "spawned: " + why);
+            }
+
+            Refused("The marker with the tag start and number 1 has the vehicle \"sport_car\". There is no such vehicle", m => m[0].Values["vehicle"] = "sport_car");
+            Refused("The marker with the tag change and number 2 has the vehicle \"burger\". There is no such vehicle", m => m.Add(Place("change", 2, 110, "burger")));
+            foreach (object laps in new object[] { 0.0, 1.5, "two" })
+                Refused("The value laps of the first start marker has to be a whole number, 1 or more", m => m[0].Values["laps"] = laps);
         }
     }
 }
