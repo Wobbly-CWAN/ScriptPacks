@@ -1,0 +1,10 @@
+{
+  "id": "hide-and-seek",
+  "name": "Hide and seek",
+  "version": "1.0.0",
+  "wobblyscript": "1.2",
+  "uses": { "utilities": 1 },
+  "optional": { "mapoverlay.things": 1 },
+  "permissions": [ "world.spawn", "players.control", "mapoverlay.things" ],
+  "modes": [ { "id": "hide", "name": "Hide and seek" } ]
+}
