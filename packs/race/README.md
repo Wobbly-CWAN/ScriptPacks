@@ -2,9 +2,24 @@
 
 Drive through the checkpoints of your own course in order. The first three stand on a podium.
 
-## How to play
+## What you need
 
-Build the course with Map Overlay, then switch the mode on under pause > Mods. The mode needs WobblyScript, WobblyScript-Utilities and Map Overlay.
+Wobbly Life 1.2 (Steam or PC Game Pass) with [WobblyScript](https://github.com/Wobbly-CWAN/WobblyScript) 1.2.0 or newer, [WobblyScript-Utilities](https://github.com/Wobbly-CWAN/WobblyScript-Utilities) 0.1.0 or newer and [Map Overlay](https://github.com/Wobbly-CWAN/MapOverlay) 0.4.0 or newer. Only the host needs them, and this pack: players without mods join as usual. To build a course you also need Build Mode 0.4.0 or newer.
+
+## Install by hand
+
+1. Install WobblyScript, WobblyScript-Utilities and Map Overlay first, with CWAN or by hand.
+2. Unzip `GameMode-Race-1.0.0.zip` into `CWAN/scripts/` in the game folder you play with, so that you get `CWAN/scripts/race/wobblyscript.json`. Make the `CWAN` and `scripts` folders if they aren't there. The same zip is for Steam and PC Game Pass.
+
+## Start it
+
+Build a course first, as described below.
+
+**Hosting a game for others:** on the main menu, open **Play World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick Race and every "Allow Race" box. When everybody is there, pick "Race" as the game mode under pause > Mods. A game started with the game's own Host button runs no packs.
+
+**Playing offline or in split screen:** open pause > Mods in your world, switch Race on and tick every "Allow Race" box. Leave to the main menu and load the world again. Then pick "Race" as the game mode under pause > Mods.
+
+## How to play
 
 Everybody gets a vehicle at a start place. After "Go!", drive through the checkpoints. A checkpoint only counts when you're in a vehicle. If you're stuck or upside down, get out: you're put into a new vehicle at the last checkpoint. Once the first racer is there, the others have 60 seconds. A race lasts 15 minutes at most.
 
