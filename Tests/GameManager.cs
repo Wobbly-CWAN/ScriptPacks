@@ -558,6 +558,19 @@ namespace ScriptPacks.Tests
             Expect.Equal(2, Told(s, "The next game starts in"), "a break after the failed game");
         }
 
+        // After "No game can start", the host's "Next game" begins with its break again.
+        [Case]
+        private static void GMX()
+        {
+            var s = Manager(2, "choose=turns", "pause=15");
+            Game(s, "apples", "Apples", "return false, 'no'");
+            s.Start();
+            s.Seconds(60);
+            s.Heard(NoGame);
+            Pick(s, "game-manager:next");
+            Expect.Equal(2, Told(s, "The next game starts in"), "breaks");
+        }
+
         // A game that is over because its time is up has been played: one that was refused before is tried again.
         [Case]
         private static void GMW()

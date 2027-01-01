@@ -166,12 +166,11 @@ local function no_game_left()
 end
 
 modes.register{ id = "next", on_start = function()
-  stuck = false
+  local at_once = refused                               -- nothing was played, so there's no second break
+  stuck, refused = false, false
   if #playable() == 0 then return false, no_game_left() end
   tell_note()
-  if refused then
-    refused = false                                     -- nothing was played, so there's no second break
-  else
+  if not at_once then
     change_world()
     pause()
   end
