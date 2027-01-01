@@ -1,6 +1,6 @@
 # Roleplaying
 
-A small town. Carry a box from the yellow board to the green one and put it down there for 10 coins, buy a burger for 5 at the red one, or join the police at the blue one. The police earn a coin a minute. The coins belong to this mode and are saved with the world.
+A small town. Carry a box from the yellow board to the green one and put it down there for 10 coins, buy a burger for 5 at the red one, or join the police at the blue one. The police earn a coin a minute. The coins belong to this mode and are saved with the world. A player who joins by IP address starts again when they come back.
 
 ## How to play
 
