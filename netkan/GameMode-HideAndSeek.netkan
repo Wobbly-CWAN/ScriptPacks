@@ -1,0 +1,30 @@
+identifier: GameMode-HideAndSeek
+name: GameMode-HideAndSeek
+abstract: A game mode for WobblyScript. One player seeks, the others hide. Whoever is found helps to seek.
+author: Wobbly-CWAN
+license: LGPL-3.0
+resources:
+  homepage: https://github.com/Wobbly-CWAN/ScriptPacks
+  repository: https://github.com/Wobbly-CWAN/ScriptPacks
+  bugtracker: https://github.com/Wobbly-CWAN/ScriptPacks/issues
+  manual: https://github.com/Wobbly-CWAN/ScriptPacks/tree/HEAD/packs/hide-and-seek
+$kref: '#/ckan/github/Wobbly-CWAN/ScriptPacks/asset_match/^GameMode-HideAndSeek-[0-9][^/]*\.zip$'
+x_netkan_github:
+  prereleases: false
+x_netkan_version_edit:
+  find: '^GameMode-HideAndSeek-'
+  replace: ''
+# It runs on the host only.
+x_cwan_network: host
+depends:
+  - any_of:
+      - { name: WobblyScript, min_version: 1.2.0 }
+      - { name: WobblyScript-IL2CPP, min_version: 1.2.0 }
+  - any_of:
+      - { name: WobblyScript-Utilities, min_version: 0.1.0 }
+      - { name: WobblyScript-Utilities-IL2CPP, min_version: 0.1.0 }
+suggests:
+  - name: MapOverlay
+install:
+  - find: hide-and-seek
+    install_to: CWAN/scripts

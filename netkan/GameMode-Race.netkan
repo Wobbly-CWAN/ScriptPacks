@@ -1,0 +1,31 @@
+identifier: GameMode-Race
+name: GameMode-Race
+abstract: A game mode for WobblyScript. Drive through the checkpoints of a course you build, in order.
+author: Wobbly-CWAN
+license: LGPL-3.0
+resources:
+  homepage: https://github.com/Wobbly-CWAN/ScriptPacks
+  repository: https://github.com/Wobbly-CWAN/ScriptPacks
+  bugtracker: https://github.com/Wobbly-CWAN/ScriptPacks/issues
+  manual: https://github.com/Wobbly-CWAN/ScriptPacks/tree/HEAD/packs/race
+$kref: '#/ckan/github/Wobbly-CWAN/ScriptPacks/asset_match/^GameMode-Race-[0-9][^/]*\.zip$'
+x_netkan_github:
+  prereleases: false
+x_netkan_version_edit:
+  find: '^GameMode-Race-'
+  replace: ''
+# It runs on the host only.
+x_cwan_network: host
+depends:
+  - any_of:
+      - { name: WobblyScript, min_version: 1.2.0 }
+      - { name: WobblyScript-IL2CPP, min_version: 1.2.0 }
+  - any_of:
+      - { name: WobblyScript-Utilities, min_version: 0.1.0 }
+      - { name: WobblyScript-Utilities-IL2CPP, min_version: 0.1.0 }
+  - any_of:
+      - { name: MapOverlay, min_version: 0.4.0 }
+      - { name: MapOverlay-IL2CPP, min_version: 0.4.0 }
+install:
+  - find: race
+    install_to: CWAN/scripts

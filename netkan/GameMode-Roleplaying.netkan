@@ -1,0 +1,27 @@
+identifier: GameMode-Roleplaying
+name: GameMode-Roleplaying
+abstract: A game mode for WobblyScript. Carry boxes for coins, buy burgers or join the police.
+author: Wobbly-CWAN
+license: LGPL-3.0
+resources:
+  homepage: https://github.com/Wobbly-CWAN/ScriptPacks
+  repository: https://github.com/Wobbly-CWAN/ScriptPacks
+  bugtracker: https://github.com/Wobbly-CWAN/ScriptPacks/issues
+  manual: https://github.com/Wobbly-CWAN/ScriptPacks/tree/HEAD/packs/roleplaying
+$kref: '#/ckan/github/Wobbly-CWAN/ScriptPacks/asset_match/^GameMode-Roleplaying-[0-9][^/]*\.zip$'
+x_netkan_github:
+  prereleases: false
+x_netkan_version_edit:
+  find: '^GameMode-Roleplaying-'
+  replace: ''
+# It runs on the host only.
+x_cwan_network: host
+depends:
+  - any_of:
+      - { name: WobblyScript, min_version: 1.2.0 }
+      - { name: WobblyScript-IL2CPP, min_version: 1.2.0 }
+suggests:
+  - name: MapOverlay
+install:
+  - find: roleplaying
+    install_to: CWAN/scripts
