@@ -112,17 +112,33 @@ namespace ScriptPacks.Tests
             Expect.Equal(Colour("blue"), s.Host.Bodies[moved[0]].Now, "colour");
 
             s.Host.Teleports.Clear();
-            s.Join(6);
+            s.Join(6, loading: true);
+            s.Seconds(10);
+            Expect.That(!Told(s, 6, "You are") && s.Host.Teleports.All(t => t.Id != 6), "counted while loading");
+            Expect.Equal(new Rgb(1, 1, 1), s.Host.Bodies[6].Now, "in a team while loading");
+            s.Appear(6);
             s.Seconds(1);
-            Expect.That(!Told(s, 6, "You are"), "told behind the loading picture");
-            s.Seconds(5);
             Expect.That(Told(s, 6, "You are Blue!"), "the joiner isn't in the smaller team" + s.Said());
             var to = s.Host.Teleports.Single(t => t.Id == 6);
             Expect.That(to.X > 110, "the joiner isn't at Blue's start: " + to.X);
-            s.Join(7);              // gone again before it's time to tell them
+            s.Join(7, loading: true);              // leaves while loading
             s.Seconds(1);
             s.Leave(7);
             s.Seconds(6);
+            Expect.That(!Told(s, 7, "You are"), "told somebody who never appeared");
+            s.NoErrors();
+        }
+
+        [Case]
+        private static void FB2b()
+        {
+            // Pushed away before the first kick-off, as by the line-up: back to the middle.
+            var s = new Scene("football", 2, null);
+            s.Start();
+            s.Seconds(0.5);
+            Kick(s, 113, 0.5f, 100);
+            s.Seconds(1.5);
+            Expect.That(AtDrop(Ball(s)), "the first ball isn't above the middle");
             s.NoErrors();
         }
 

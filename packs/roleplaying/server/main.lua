@@ -48,11 +48,9 @@ modes.register{ on_start = function()
   local desk = place("Police desk", here:forward(6):right(8), "number_board_blue", POLICE_PAY)
   local spot = place("Parcel spot", here:forward(26), "number_board_green", PAY)
 
-  local began = time.now()
   players.joined:connect(function(player)              -- also runs for everyone already here
     dress(player)                                      -- somebody who was police last time still is
     show_coins(player)
-    if time.now() > began + 1 then task.wait(5) end    -- a joiner still sees the loading picture
     player:banner("Carry a box from the yellow board to the green one and put it down: " .. PAY .. " coins")
     player:banner("Red board: a burger for " .. PRICE .. " coins. Blue board: join the police")
   end)

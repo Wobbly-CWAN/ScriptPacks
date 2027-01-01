@@ -49,10 +49,12 @@ namespace ScriptPacks.Tests
 
         private void Add(string id, string kind) => Rig.Things.Add(Rig.Thing(id, kind, kind, id, id));
 
-        /// <summary>Brings a player into the session, far from every place: a teleport that moves them shows.</summary>
-        public void Join(uint id)
+        /// <summary>Brings a player into the session, far from every place: a teleport that moves them shows. One who is still
+        /// loading isn't in the world yet, until <see cref="Appear"/>.</summary>
+        public void Join(uint id, bool loading = false)
         {
-            if (Host.PlayerById(id) == null) Host.AddPlayer(id, "P" + id, false);
+            if (loading) Host.Loading.Add(id);
+            if (Host.PlayerList.All(p => p.Id != id)) Host.AddPlayer(id, "P" + id, false);
             joined.Add(id);
             Put(id, 100 + 10 * id, 1, 100);
             Host.NewBody(id);
@@ -60,6 +62,8 @@ namespace ScriptPacks.Tests
             Host.BodyIds[id] = (int)id;
             Host.Sit(id, false);
         }
+
+        public void Appear(uint id) => Host.Loading.Remove(id);
 
         public void Leave(uint id)
         {

@@ -73,8 +73,6 @@ modes.register{ on_start = function()
     table.insert(everyone, player)
     add_seeker(player)
     if seeking then players.teleport({ field.start }, { player }) end
-    task.wait(5)                                       -- a joiner still sees the loading picture
-    if over then return end
     player:banner(player.name .. ": Hide and seek is on, and you seek! Touch the players who aren't red")
   end)
   players.left:connect(function(player)

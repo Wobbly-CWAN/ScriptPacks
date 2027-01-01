@@ -115,10 +115,7 @@ modes.register{ on_start = function()
   players.joined:connect(function(player)              -- also runs for everyone already here
     local team = #red.players <= #blue.players and red or blue
     put_in(team, player)
-    if playing then
-      players.teleport(team.starts, { player })
-      task.wait(5)                                     -- a joiner still sees the loading picture
-    end
+    if playing then players.teleport(team.starts, { player }) end
     tell(player)
   end)
   players.respawned:connect(function(player)           -- the game puts them at a bus stop, maybe far away
@@ -142,7 +139,7 @@ modes.register{ on_start = function()
     players.teleport(blue.starts, blue.players)
   end
 
-  local ball_due = pitch.ball ~= nil                   -- the ball has to go back to the middle; a placed one may lie in a goal
+  local ball_due = true                                -- the ball goes back to the middle, also after the first line-up
   local function put_back()
     if pitch.ball then return ball:move_back() end
     return ball:teleport(drop)

@@ -166,10 +166,9 @@ namespace ScriptPacks.Tests
             s.Host.Banners.Clear();
             s.Join(3);
             s.Seconds(1);
-            Expect.That(s.Host.Banners.All(b => b.Target != 3), "told behind the loading picture");
+            Expect.That(s.Host.Banners.Any(b => b.Target == 3 && b.Text.StartsWith("Carry a box")), "no instruction" + s.Said());
             s.Seconds(11);
             Expect.Equal(0, Coins(s, 3), "a late joiner's coins");
-            Expect.That(s.Host.Banners.Any(b => b.Target == 3 && b.Text.StartsWith("Carry a box")), "no instruction" + s.Said());
             Expect.That(s.Host.Banners.Any(b => b.Target == 3 && b.Text.StartsWith("Red board")), "no second banner" + s.Said());
             s.Leave(3);
             s.Seconds(61);

@@ -158,11 +158,18 @@ namespace ScriptPacks.Tests
             s.Host.Teleports.Clear();
             s.Join(4);
             s.Seconds(1);
-            Expect.That(!Told(s, 4, "you seek!"), "told behind the loading picture");
-            s.Seconds(5);
             Expect.That(Told(s, 4, "P4: Hide and seek is on, and you seek!"), "a late joiner isn't told" + s.Said());
             Expect.Equal(110f, s.Host.Teleports.Single(t => t.Id == 4).X, "not brought to the start");
             Expect.Equal(Colour("red"), s.Host.Bodies[4].Now, "colour");
+
+            s.Join(5, loading: true);
+            s.Seconds(10);
+            Expect.That(!Told(s, 5, "you seek!") && s.Host.Teleports.All(t => t.Id != 5), "counted while loading");
+            Expect.Equal(new Rgb(1, 1, 1), s.Host.Bodies[5].Now, "red while loading");
+            s.Appear(5);
+            s.Seconds(1);
+            Expect.That(Told(s, 5, "P5: Hide and seek is on, and you seek!"), "not told once there" + s.Said());
+            Expect.Equal(110f, s.Host.Teleports.Single(t => t.Id == 5).X, "not brought to the start");
 
             s.NoErrors();
         }
@@ -312,7 +319,7 @@ namespace ScriptPacks.Tests
             s.NoErrors();
         }
 
-        // Who joins as the round ends, or on the podium, isn't made a seeker or told to seek.
+        // Who joins on the podium isn't made a seeker or told to seek.
         [Case]
         private static void HS13()
         {
@@ -327,7 +334,7 @@ namespace ScriptPacks.Tests
             s.Host.Teleports.Clear();
             s.Join(4);
             s.Seconds(6);
-            Expect.That(!Told(s, 3, "Hide and seek is on") && !Told(s, 4, "you seek!"), "told after the round" + s.Said());
+            Expect.That(!Told(s, 4, "you seek!"), "told after the round" + s.Said());
             Expect.That(!s.Host.Bodies[4].Now.Equals(Colour("red")), "a seeker on the podium");
             Expect.That(s.Host.Teleports.All(t => t.Id != 4), "moved on the podium");
             s.NoErrors();
