@@ -131,7 +131,6 @@ modes.register{ on_start = function()
   if not lock then return end
   lock.area.entered:connect(look_at_cell)
   lock.area.left:connect(look_at_cell)
-  players.joined:connect(look_at_cell)
+  players.joined:connect(look_at_cell)                 -- also runs at the start: from then on the door's own sensor is off
   players.left:connect(look_at_cell)                   -- whoever leaves the game doesn't raise "left" above
-  look_at_cell()                                       -- from now on the door's own sensor is off
 end }
