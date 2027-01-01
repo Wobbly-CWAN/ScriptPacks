@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The packs run against WobblyScript's own engine-free core and the real Lua of WobblyScript-Utilities, without the
+       game, on .NET 6 and on Mono (net48). Map Overlay is MapStandIn.cs. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net6.0;net48</TargetFrameworks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Nullable>disable</Nullable>
+    <!-- net6.0 is the Game Pass build's runtime. -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <RollForward>LatestPatch</RollForward>
+    <!-- Checkouts of the two sources, each path ending in a slash. -->
+    <WobblyScriptRepo Condition="'$(WobblyScriptRepo)' == ''">$(MSBuildThisFileDirectory)../../WobblyScript/</WobblyScriptRepo>
+    <UtilitiesRepo Condition="'$(UtilitiesRepo)' == ''">$(MSBuildThisFileDirectory)../../WobblyScript-Utilities/</UtilitiesRepo>
+  </PropertyGroup>
+
+  <Import Project="$(WobblyScriptRepo)testing/WobblyScript.Testing.props" />
+
+  <ItemGroup>
+    <!-- A session with several players and its own host, which ScriptBench hasn't. -->
+    <Compile Include="$(WobblyScriptRepo)WobblyScript.GateTests/Rig.cs" LinkBase="WobblyScript" />
+    <Compile Include="$(UtilitiesRepo)WobblyScriptUtilities/UtilitiesModule.cs" LinkBase="Utilities" />
+    <EmbeddedResource Include="$(UtilitiesRepo)WobblyScriptUtilities/Lua/*.lua" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(WobblyScriptRepo)WobblyScript/Data/spawnables.tsv" LogicalName="spawnables.tsv" />
+    <EmbeddedResource Include="../packs/**/*" LogicalName="packs/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="maps/*.wobblymap" LogicalName="maps/%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+</Project>
