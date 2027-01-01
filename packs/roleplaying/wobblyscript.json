@@ -1,0 +1,9 @@
+{
+  "id": "roleplaying",
+  "name": "Roleplaying",
+  "version": "1.0.0",
+  "wobblyscript": "1.2",
+  "optional": { "mapoverlay.things": 1 },
+  "permissions": [ "world.spawn", "mapoverlay.things" ],
+  "modes": [ { "id": "town", "name": "Roleplaying" } ]
+}

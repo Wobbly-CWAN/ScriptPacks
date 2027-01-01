@@ -120,7 +120,7 @@ namespace ScriptPacks.Tests
             area.Event("entered");
             area.Event("left");
             area.Method("players", (t, call) => call.Return(ScriptValue.Of(
-                List(inside.Where(i => i.Item1 == t).Select(i => ScriptValue.PlayerWithId(i.Item2))))));
+                List(inside.Where(i => i.Item1 == t && host.PlayerById(i.Item2) != null).Select(i => ScriptValue.PlayerWithId(i.Item2))))));
             area.Method("contains", (t, call) =>
             {
                 var what = call.Args[0];
@@ -205,7 +205,8 @@ namespace ScriptPacks.Tests
                 foreach (var gone in inside.Where(i => i.Item1 == t && !now.Contains(i.Item2)).ToList())
                 {
                     inside.Remove(gone);
-                    thing.Raise(t, "area.left", ScriptValue.PlayerWithId(gone.Item2));
+                    // As Map Overlay: nothing is told about somebody who has left the game.
+                    if (host.PlayerById(gone.Item2) != null) thing.Raise(t, "area.left", ScriptValue.PlayerWithId(gone.Item2));
                 }
             }
             // A ring has no inside: it hears who passes through it, and which way.
