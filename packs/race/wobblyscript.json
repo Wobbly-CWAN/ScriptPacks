@@ -1,0 +1,9 @@
+{
+  "id": "race",
+  "name": "Race",
+  "version": "1.0.0",
+  "wobblyscript": "1.2",
+  "uses": { "utilities": 1, "mapoverlay.things": 1 },
+  "permissions": [ "world.spawn", "players.control", "mapoverlay.things" ],
+  "modes": [ { "id": "race", "name": "Race" } ]
+}

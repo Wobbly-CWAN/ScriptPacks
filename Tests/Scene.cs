@@ -25,7 +25,7 @@ namespace ScriptPacks.Tests
         {
             foreach (var color in new[] { "blue", "red", "green", "yellow" })
                 Add("number_board_" + color, SpawnRow.BoardKind);
-            foreach (var prop in new[] { "foam_half_oblong", "football_large", "science_box", "burger" })
+            foreach (var prop in new[] { "flag", "foam_half_oblong", "football_large", "science_box", "burger" })
                 Add(prop, SpawnRow.PropKind);
             foreach (var vehicle in new[] { "sports_car", "police_super_car", "speed_boat" })
                 Add(vehicle, SpawnRow.VehicleKind);
