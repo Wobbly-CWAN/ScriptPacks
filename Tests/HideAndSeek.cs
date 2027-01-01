@@ -150,12 +150,14 @@ namespace ScriptPacks.Tests
             s.Join(3);
             s.Seconds(1);
             Expect.That(s.Rig.S.Anchors.Holds(3), "a joiner isn't held while the others hide");
+            var held = s.Host.PlayerList.Where(p => s.Rig.S.Anchors.Holds(p.Id)).ToList();
+            Expect.That(held.Count == 2 && Math.Abs(held[0].X - held[1].X) + Math.Abs(held[0].Z - held[1].Z) > 1.5, "two held in one spot");
             s.Seconds(30);
             Expect.That(!s.Rig.S.Anchors.Holds(3), "not released");
 
             s.Host.Teleports.Clear();
             s.Join(4);
-            s.Seconds(1);
+            s.Seconds(6);           // the instruction waits for the joiner's loading picture
             Expect.That(Told(s, 4, "you seek!"), "a late joiner isn't told" + s.Said());
             Expect.Equal(110f, s.Host.Teleports.Single(t => t.Id == 4).X, "not brought to the start");
             Expect.Equal(Colour("red"), s.Host.Bodies[4].Now, "colour");
@@ -277,6 +279,34 @@ namespace ScriptPacks.Tests
             s.Until(() => !s.Running, 40, "the end");
             s.Heard("Everyone is found!");
             s.NothingLeft();
+        }
+
+        // A seeker far from the field, such as one who died, is brought back.
+        [Case]
+        private static void HS11()
+        {
+            var s = Hide(3);
+            uint seeker = Search(s);
+            s.Put(seeker, 500, 1, 500);
+            s.Seconds(8);
+            Expect.That(s.Host.PlayerById(seeker).Value.X < 150, "the seeker isn't brought back");
+            Expect.Equal(0, Count(s, "Go back inside"), "warnings");
+            s.NoErrors();
+        }
+
+        // A hider who becomes the second seeker keeps the points for the time hidden.
+        [Case]
+        private static void HS12()
+        {
+            var s = Hide(3);
+            uint seeker = Search(s);
+            s.Seconds(95);
+            uint helper = s.Host.PlayerList.ToList().Select(p => p.Id)
+                .Single(id => id != seeker && s.Host.Bodies[id].Now.Equals(Colour("red")));
+            Podium(s);
+            s.Until(() => s.Host.Banners.Any(b => b.Text.Contains("came in place")), 30, "places");
+            Expect.Equal(9, Points(s, helper), "the helper's points");
+            s.NoErrors();
         }
     }
 }

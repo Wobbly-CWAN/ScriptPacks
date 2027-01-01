@@ -52,14 +52,14 @@ modes.register{ on_start = function()
   if not field then return false, why end
   for _, place in ipairs(field.flags) do world.spawn("flag", place, { anchored = true, respawn = true }) end
   for _, player in ipairs(everyone) do points[player.id] = 0 end
-  local seeking = false
+  local seeking, over = false, false
 
   local function add_seeker(player, text)
     take_out(hiding, player)
     table.insert(seekers, player)
     player:tint(color.red)
-    player:banner(text)
-    if not seeking then player:anchor(field.start) end -- brings them there, too
+    if text then player:banner(player.name .. ": " .. text) end -- two players in split screen read each other's
+    if not seeking then player:anchor(field.start:right(2 * #seekers - 2)) end -- brings them there, side by side
   end
   local function draw_seeker(text)
     local player = hiding[math.random(#hiding)]
@@ -68,11 +68,14 @@ modes.register{ on_start = function()
   end
 
   players.joined:connect(function(player)              -- also runs for everyone already here: they have points
-    if points[player.id] then return end
+    if over or points[player.id] then return end
     points[player.id] = 0
     table.insert(everyone, player)
-    add_seeker(player, "Hide and seek is on, and you seek! Touch the players who aren't red")
+    add_seeker(player)
     if seeking then players.teleport({ field.start }, { player }) end
+    task.wait(5)                                       -- a joiner still sees the loading picture
+    if over then return end
+    player:banner(player.name .. ": Hide and seek is on, and you seek! Touch the players who aren't red")
   end)
   players.left:connect(function(player)
     for _, list in ipairs({ hiding, seekers, everyone }) do take_out(list, player) end
@@ -105,33 +108,41 @@ modes.register{ on_start = function()
       if seeker:distance_to(hider) < 2 then return seeker end
     end
   end
-  local function stayed_outside(hider)
-    if field.area:contains(hider) then
-      outside_since[hider.id] = nil
+  local function stayed_outside(player, warning)
+    if field.area:contains(player) then
+      outside_since[player.id] = nil
       return false
     end
-    if not outside_since[hider.id] then
-      outside_since[hider.id] = time.now()
-      hider:banner("Go back inside the flags! You have " .. OUTSIDE_SECONDS .. " seconds")
+    if not outside_since[player.id] then
+      outside_since[player.id] = time.now()
+      if warning then player:banner(player.name .. ": " .. warning) end
     end
-    return time.now() > outside_since[hider.id] + OUTSIDE_SECONDS
+    return time.now() > outside_since[player.id] + OUTSIDE_SECONDS
   end
 
   while #hiding > 0 and #everyone > 1 and time.now() < start + SEEK_SECONDS do
     if #seekers == 0 or #hiding > 1 and time.now() > last_find + HELP_SECONDS then
       last_find = time.now()
-      players.banner(draw_seeker("Now you seek! Touch the players who aren't red").name .. " seeks now")
+      local helper = draw_seeker("Now you seek! Touch the players who aren't red")
+      points[helper.id] = hidden_points()
+      players.banner(helper.name .. " seeks now")
     end
     for i = #hiding, 1, -1 do
       local hider = hiding[i]
       if hider.position then                           -- nil: no body right now
         local by = seeker_near(hider)
-        if by or stayed_outside(hider) then
+        if by or stayed_outside(hider, "Go back inside the flags! You have " .. OUTSIDE_SECONDS .. " seconds") then
           points[hider.id] = hidden_points()
           if by then points[by.id] = points[by.id] + FIND_POINTS end
           last_find = time.now()
           add_seeker(hider, "You were found. Now you seek too! Touch the players who aren't red")
         end
+      end
+    end
+    for _, seeker in ipairs(seekers) do                -- who died comes back at a bus stop, maybe far away
+      if stayed_outside(seeker) then
+        outside_since[seeker.id] = nil
+        players.teleport({ field.start }, { seeker })
       end
     end
     local left = start + SEEK_SECONDS - time.now()
@@ -145,6 +156,7 @@ modes.register{ on_start = function()
   end
   if #everyone < 2 then return modes.stop("Only one player is left") end
 
+  over = true
   for _, hider in ipairs(hiding) do points[hider.id] = hidden_points() + WIN_POINTS end
   players.status(nil)
   players.banner(#hiding > 0 and "The hiders win!" or "Everyone is found!")
