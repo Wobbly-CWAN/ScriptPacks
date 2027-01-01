@@ -113,10 +113,16 @@ namespace ScriptPacks.Tests
 
             s.Host.Teleports.Clear();
             s.Join(6);
-            s.Seconds(6);           // the instruction waits for the joiner's loading picture
+            s.Seconds(1);
+            Expect.That(!Told(s, 6, "You are"), "told behind the loading picture");
+            s.Seconds(5);
             Expect.That(Told(s, 6, "You are Blue!"), "the joiner isn't in the smaller team" + s.Said());
             var to = s.Host.Teleports.Single(t => t.Id == 6);
             Expect.That(to.X > 110, "the joiner isn't at Blue's start: " + to.X);
+            s.Join(7);              // gone again before it's time to tell them
+            s.Seconds(1);
+            s.Leave(7);
+            s.Seconds(6);
             s.NoErrors();
         }
 
@@ -217,7 +223,7 @@ namespace ScriptPacks.Tests
         private static void FB7()
         {
             var s = Kickoff(2);
-            Expect.That(Told(s, 1, "You are Red! Kick the ball into the goal with the blue board"), "1" + s.Said());
+            Expect.That(Told(s, 1, "Alice: You are Red! Kick the ball into the goal with the blue board"), "1" + s.Said());
             Expect.That(Told(s, 2, "You are Blue! Kick the ball into the goal with the red board"), "2" + s.Said());
             Expect.Equal("Red 0 : 0 Blue. 5 goals win", Status(s, 2), "status");
             Score(s, "Red");
@@ -311,6 +317,9 @@ namespace ScriptPacks.Tests
             s.Seconds(15);
             Expect.That(AtDrop(Ball(s)), "not back" + s.Said());
             Expect.Equal(1, Count(s, "No goal for 2 minutes"), "told");
+            Kick(s, 120, 2, 112);
+            s.Seconds(20);
+            Expect.That(!AtDrop(Ball(s)), "the 2 minutes didn't start again");
             s.NoErrors();
         }
 
