@@ -51,3 +51,13 @@ When a `vehicle` value isn't the name of a vehicle, the race doesn't start and t
 ## Players without mods
 
 They see the vehicles, the flags and all messages. They don't see the markers.
+
+## What was tested
+
+Test programs moved the players; nobody sat at the controls. The game version was 1.2. On Steam, one PC hosted and a second PC, without our mods but with BepInEx and a small test plugin, joined by IP address over the local network.
+
+- With a joined player, on a course built with Map Overlay: every checkpoint counted, the vehicle changed between a sports car and a police car on the way, and getting out put them back into a vehicle at their last checkpoint, also with the car on its roof. They read the messages, saw the flags and stood on the podium at the end.
+
+Not tested with a joined player: changing to a boat or a plane during a race, and more than two racers.
+
+Joining by IP address was tested. Joining through a Steam lobby, with the Crossplay exe or from PC Game Pass wasn't.
