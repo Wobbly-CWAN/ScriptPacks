@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using WobblyScript.GateTests;
+using WobblyScript.Core;
 
 namespace ScriptPacks.Tests
 {
@@ -159,12 +160,16 @@ namespace ScriptPacks.Tests
             s.Start();
             s.Seconds(2);
             Expect.That(Police(s, 2), "not blue again");
+            Expect.That(s.Host.Banners.Any(b => b.Target == 2 && b.Text.StartsWith("Carry a box")), "the instruction waits at the start");
             Expect.Equal(10, Coins(s, 2), "saved coins");
             s.Host.Banners.Clear();
             s.Join(3);
-            s.Seconds(6);
+            s.Seconds(1);
+            Expect.That(s.Host.Banners.All(b => b.Target != 3), "told behind the loading picture");
+            s.Seconds(11);
             Expect.Equal(0, Coins(s, 3), "a late joiner's coins");
             Expect.That(s.Host.Banners.Any(b => b.Target == 3 && b.Text.StartsWith("Carry a box")), "no instruction" + s.Said());
+            Expect.That(s.Host.Banners.Any(b => b.Target == 3 && b.Text.StartsWith("Red board")), "no second banner" + s.Said());
             s.Leave(3);
             s.Seconds(61);
             s.NoErrors();
@@ -267,6 +272,28 @@ namespace ScriptPacks.Tests
             s.Leave(2);
             s.Seconds(1);
             Expect.That(door.Open, "a visitor stays shut in");
+            s.NoErrors();
+        }
+
+        // An officer who leaves and comes back is police again at once: the door shuts without anybody at the desk.
+        [Case]
+        private static void RP11()
+        {
+            var map = MapStandIn.Load("roleplaying.wobblymap");
+            var door = map.Single(t => t.Name == "Cell door");
+            var s = new Scene("roleplaying", 1, map);
+            var account = new Account { Kind = "steam", Key = "the-officer" };
+            s.Host.Accounts[2] = s.Host.Accounts[3] = account;   // 2, and the same person as 3 later
+            s.Join(2);
+            s.Start();
+            s.Seconds(2);
+            Walk(s, 2, Spot("blue", map));
+            s.Leave(2);
+            s.Seconds(1);
+            Expect.That(door.Open, "shut without police");
+            s.Join(3);
+            s.Seconds(2);
+            Expect.That(!door.Open, "open although an officer joined");
             s.NoErrors();
         }
     }
