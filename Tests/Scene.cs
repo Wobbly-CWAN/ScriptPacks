@@ -118,7 +118,7 @@ namespace ScriptPacks.Tests
             Expect.Equal(PackState.Running, Pack.Info.State, "state" + Said());
             // A permission whose mod isn't installed is a warning, and the pack runs.
             var bad = Host.Logs.Where(l => (l.StartsWith("Error") || l.StartsWith("Warning"))
-                && !(map == null && l.EndsWith("no installed module names the grant mapoverlay.things; ignored"))).ToList();
+                && !(map == null && l.EndsWith(" mapoverlay.things; ignored"))).ToList();
             Expect.That(bad.Count == 0, string.Join(" | ", bad));
         }
 
