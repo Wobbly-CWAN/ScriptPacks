@@ -339,5 +339,21 @@ namespace ScriptPacks.Tests
             Expect.That(s.Host.Teleports.All(t => t.Id != 4), "moved on the podium");
             s.NoErrors();
         }
+
+        // Out, back in and out again within 10 seconds: warned both times.
+        [Case]
+        private static void HS14()
+        {
+            var s = Hide(3);
+            uint hider = Search(s) == 2 ? 3u : 2u;
+            foreach (var x in new[] { 500f, Spot(hider), 500f })
+            {
+                s.Put(hider, x, 1, 120);
+                s.Seconds(3);
+            }
+            int warned = s.Host.Banners.Count(b => b.Target == hider && b.Text.Contains("Go back inside the flags!"));
+            Expect.Equal(2, warned, "warnings" + s.Said());
+            s.NoErrors();
+        }
     }
 }

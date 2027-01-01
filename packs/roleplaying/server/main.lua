@@ -69,7 +69,7 @@ modes.register{ on_start = function()
         new_box(number)
         if by then                                     -- nil: nobody carried it here
           add(by, PAY)
-          by:banner("Box delivered!")
+          by:banner("Box delivered!", { replace = "box" })       -- said for each box, however close together
         end
         return
       end
@@ -90,11 +90,11 @@ modes.register{ on_start = function()
     add(player, -PRICE)
     local function refund()
       add(player, PRICE)
-      player:banner("There's no room for the burger. You have your coins back")
+      player:banner("There's no room for the burger. You have your coins back", { replace = "burger" })
     end
     local burger = world.spawn("burger", counter:forward(2.5):offset(0, 1, 0), { done = function(_, ok)
       if not player.is_valid then return end
-      if ok then player:banner("Enjoy your burger!") else refund() end
+      if ok then player:banner("Enjoy your burger!", { replace = "burger" }) else refund() end
     end })
     if not burger then refund() end
   end)
@@ -112,10 +112,10 @@ modes.register{ on_start = function()
   areas.circle(desk, 2).entered:connect(function(player)
     if is_police(player) then
       player.data:remove("role")
-      player:banner("You left the police")
+      player:banner("You left the police", { replace = "police" })       -- in and out quickly: the last one is still true
     else
       player.data:set("role", "police")
-      player:banner("You joined the police: " .. POLICE_PAY .. " coin a minute. Come back here to leave")
+      player:banner("You joined the police: " .. POLICE_PAY .. " coin a minute. Come back here to leave", { replace = "police" })
     end
     dress(player)
     look_at_cell()

@@ -148,7 +148,7 @@ modes.register{ on_start = function()
   local function goal_for(team)
     team.goals = team.goals + 1
     show_score()
-    players.banner("Goal for " .. team.name .. "!")
+    players.banner("Goal for " .. team.name .. "!", { replace = "goal" })   -- two goals within 10 seconds: both are told
     task.wait(4)
     if team.goals == GOALS then return end
     line_up()

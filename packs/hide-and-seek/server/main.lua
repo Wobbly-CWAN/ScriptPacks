@@ -113,7 +113,8 @@ modes.register{ on_start = function()
     end
     if not outside_since[player.id] then
       outside_since[player.id] = time.now()
-      if warning then player:banner(player.name .. ": " .. warning) end
+      -- "replace": out again within 10 seconds, and the warning is said again.
+      if warning then player:banner(player.name .. ": " .. warning, { replace = "outside" }) end
     end
     return time.now() > outside_since[player.id] + OUTSIDE_SECONDS
   end

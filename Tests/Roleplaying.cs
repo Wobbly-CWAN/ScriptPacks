@@ -296,5 +296,64 @@ namespace ScriptPacks.Tests
             Expect.That(!door.Open, "open although an officer joined");
             s.NoErrors();
         }
+
+        // Somebody steps onto a place and off it again, faster than the 10 seconds in which a banner isn't repeated.
+        private static void StepOn(Scene s, uint id, string color)
+        {
+            var at = Spot(color);
+            s.Put(id, at.X, at.Y + 1, at.Z);
+            s.Seconds(1);
+            s.Put(id, 300 + 10 * id, 1, 300);
+            s.Seconds(3.5);
+        }
+
+        private static int ToldTimes(Scene s, uint id, string text) => s.Host.Banners.Count(b => b.Target == id && b.Text.StartsWith(text));
+
+        // Two boxes one after the other: each is said.
+        [Case]
+        private static void RP12()
+        {
+            var s = Town();
+            s.Seconds(8);           // past the instructions
+            Deliver(s, 2);
+            Deliver(s, 2);
+            Expect.Equal(20, Coins(s, 2), "coins");
+            Expect.Equal(2, ToldTimes(s, 2, "Box delivered!"), "boxes said" + s.Said());
+            s.NoErrors();
+        }
+
+        // Two burgers, and two that there is no room for, one after the other.
+        [Case]
+        private static void RP13()
+        {
+            var s = Town();
+            s.Seconds(8);
+            Deliver(s, 2);
+            s.Host.SpawnAnswers.Enqueue("blocked");
+            s.Host.SpawnAnswers.Enqueue("blocked");
+            StepOn(s, 2, "red");
+            StepOn(s, 2, "red");
+            Expect.Equal(10, Coins(s, 2), "coins back");
+            Expect.Equal(2, ToldTimes(s, 2, "There's no room"), "refunds said" + s.Said());
+            s.Seconds(10);
+            StepOn(s, 2, "red");
+            StepOn(s, 2, "red");
+            Expect.Equal(0, Coins(s, 2), "paid twice");
+            Expect.Equal(2, ToldTimes(s, 2, "Enjoy your burger!"), "burgers said" + s.Said());
+        }
+
+        // Joined, left and joined again at once: the last banner says police.
+        [Case]
+        private static void RP14()
+        {
+            var s = Town();
+            s.Seconds(8);
+            for (int i = 0; i < 3; i++) StepOn(s, 2, "blue");
+            s.Seconds(5);
+            Expect.That(Police(s, 2), "not police");
+            var last = s.Host.Banners.Last(b => b.Target == 2).Text;
+            Expect.That(last.StartsWith("You joined the police"), "the last banner: " + last);
+            s.NoErrors();
+        }
     }
 }

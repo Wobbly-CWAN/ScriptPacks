@@ -382,5 +382,21 @@ namespace ScriptPacks.Tests
                 Expect.Equal(1, Count(s, "Goal for Blue!"), "around the host, the other goal at " + y);
             }
         }
+
+        // The same banner again within 10 seconds is refused without a key.
+        [Case]
+        private static void FB15()
+        {
+            var s = Kickoff(2);
+            Score(s, "Red");
+            Score(s, "Red");
+            Expect.Equal(2, Count(s, "Goal for Red!"), "two goals within 10 seconds" + s.Said());
+            Expect.Equal(2, Board(s, "red"), "Red's goals");
+            Score(s, "Blue");
+            Score(s, "Red");
+            Expect.Equal(1, Count(s, "Goal for Blue!"), "the other team's goal" + s.Said());
+            Expect.Equal(3, Count(s, "Goal for Red!"), "and Red's after it" + s.Said());
+            s.NoErrors();
+        }
     }
 }
