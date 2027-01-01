@@ -16,12 +16,12 @@ Place markers with these names in Build Mode. A place you leave out appears in f
 | `Parcel spot` | where they are delivered |
 | `Burger counter` | where burgers are sold |
 | `Police desk` | where you join or leave the police |
-| `Cell lock` (box or round marker) | with `Cell door`: the door is open while an officer stands here |
+| `Cell lock` (box or round marker) | with `Cell door`: the door is open while an officer stands here, and while nobody is in the police |
 | `Cell door` (a door) | any door Map Overlay can open, such as an Orange Gravity Door |
 
 The board of each place stands 2.5 m to the right of its marker. A cell needs both the lock and the door.
 
-The door shuts as soon as no officer stands on the lock, so somebody who is still inside waits for the next one.
+The door shuts when no officer stands on the lock, so somebody who is still inside waits for the next one. When the last officer leaves the police or the game, the door opens.
 
 ## Players without mods
 

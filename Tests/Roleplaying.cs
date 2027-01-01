@@ -97,6 +97,7 @@ namespace ScriptPacks.Tests
         private static void RP3()
         {
             var s = Town();
+            s.Seconds(8);           // past the instructions
             var counter = Spot("red");
             Walk(s, 2, counter);
             s.Heard("A burger costs 5 coins. Carry a box to earn some");
@@ -161,7 +162,7 @@ namespace ScriptPacks.Tests
             Expect.Equal(10, Coins(s, 2), "saved coins");
             s.Host.Banners.Clear();
             s.Join(3);
-            s.Seconds(1);
+            s.Seconds(6);
             Expect.Equal(0, Coins(s, 3), "a late joiner's coins");
             Expect.That(s.Host.Banners.Any(b => b.Target == 3 && b.Text.StartsWith("Carry a box")), "no instruction" + s.Said());
             s.Leave(3);
@@ -190,7 +191,7 @@ namespace ScriptPacks.Tests
             Expect.Equal(0, s.Host.Objects.Values.Count(o => o.Alive), "things spawned");
         }
 
-        // The cell of the test map: shut from the start, open while an officer stands on the lock.
+        // The cell of the test map: open without police, then only while an officer stands on the lock.
         [Case]
         private static void RP7()
         {
@@ -198,13 +199,14 @@ namespace ScriptPacks.Tests
             var door = map.Single(t => t.Name == "Cell door");
             var lockAt = map.Single(t => t.Name == "Cell lock");
             var spot = ((float)lockAt.X, (float)lockAt.Y, (float)lockAt.Z);
-            door.Open = true;
             var s = Town(3, map);
-            Expect.That(!door.Open, "open at the start");
-            Walk(s, 3, spot);
-            Expect.That(!door.Open, "opens for a visitor");
+            Expect.That(door.Open, "shut without police");
             foreach (var id in new uint[] { 1, 2 })
                 Walk(s, id, Spot("blue", map));
+            Expect.That(!door.Open, "open with police");
+            Walk(s, 3, spot);
+            Expect.That(!door.Open, "opens for a visitor");
+            Away(s, 3);
             Away(s, 1);
             Walk(s, 2, spot);
             Expect.That(door.Open, "shut for an officer");
@@ -213,7 +215,17 @@ namespace ScriptPacks.Tests
             Walk(s, 2, spot);
             s.Leave(2);
             s.Seconds(1);
-            Expect.That(!door.Open, "open after the officer left the game");
+            Expect.That(!door.Open, "open after one of two officers left the game");
+            Walk(s, 1, Spot("blue", map));
+            Expect.That(door.Open, "shut after the last one left the police");
+            Away(s, 1);
+            Walk(s, 1, Spot("blue", map));
+            Expect.That(!door.Open, "open with an officer again");
+            Away(s, 1);
+            s.End();
+            s.Start();
+            s.Seconds(2);
+            Expect.That(!door.Open, "open although an officer from before is there");
             s.NoErrors();
         }
 
@@ -241,6 +253,21 @@ namespace ScriptPacks.Tests
             Expect.Equal(3, s.Alive("science_box").Count, "boxes");
             foreach (var color in new[] { "yellow", "red", "green", "blue" })
                 Expect.Equal(1, s.Alive("number_board_" + color).Count, color);
+        }
+
+        // The last officer leaves the game while a visitor is in the cell: the door opens.
+        [Case]
+        private static void RP10()
+        {
+            var map = MapStandIn.Load("roleplaying.wobblymap");
+            var door = map.Single(t => t.Name == "Cell door");
+            var s = Town(2, map);
+            Walk(s, 2, Spot("blue", map));
+            Expect.That(!door.Open, "open with police");
+            s.Leave(2);
+            s.Seconds(1);
+            Expect.That(door.Open, "a visitor stays shut in");
+            s.NoErrors();
         }
     }
 }

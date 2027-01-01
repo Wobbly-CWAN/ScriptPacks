@@ -8,7 +8,7 @@
 -- For a town of your own, place these with Map Overlay. A place that is missing appears in front of you:
 --   "Parcel start", "Parcel spot", "Burger counter", "Police desk"   markers; the board stands 2.5 m to their right
 --   "Cell lock" (a box or round marker) and "Cell door" (a door)      optional, both or none: the door is open while an
---                                                                     officer stands on the lock
+--                                                                     officer stands on the lock, and while nobody is police
 --
 -- Players without mods see the boxes, the boards, the game's own doors and fences, and all messages. They don't see markers
 -- or Map Overlay's own walls.
@@ -48,11 +48,13 @@ modes.register{ on_start = function()
   local desk = place("Police desk", here:forward(6):right(8), "number_board_blue", POLICE_PAY)
   local spot = place("Parcel spot", here:forward(26), "number_board_green", PAY)
 
+  local began = time.now()
   players.joined:connect(function(player)              -- also runs for everyone already here
     dress(player)                                      -- somebody who was police last time still is
     show_coins(player)
-    player:banner("Carry a box from the yellow board to the green one: " .. PAY .. " coins. The red board sells burgers for " ..
-      PRICE .. ", the blue one is the police")
+    if time.now() > began + 1 then task.wait(5) end    -- a joiner still sees the loading picture
+    player:banner("Carry a box from the yellow board to the green one and put it down: " .. PAY .. " coins")
+    player:banner("Red board: a burger for " .. PRICE .. " coins. Blue board: join the police")
   end)
 
   -- The boxes
@@ -99,6 +101,16 @@ modes.register{ on_start = function()
     if not burger then refund() end
   end)
 
+  local function any_police(list)
+    for _, player in ipairs(list) do
+      if player.is_valid and is_police(player) then return true end
+    end
+    return false
+  end
+  local function look_at_cell()                        -- without any police the door stays open: nobody is shut in for good
+    if lock then door.door.is_open = any_police(lock.area:players()) or not any_police(players.all()) end
+  end
+
   areas.circle(desk, 2).entered:connect(function(player)
     if is_police(player) then
       player.data:remove("role")
@@ -108,6 +120,7 @@ modes.register{ on_start = function()
       player:banner("You joined the police: " .. POLICE_PAY .. " coin a minute. Come back here to leave")
     end
     dress(player)
+    look_at_cell()
   end)
   task.every(60, function()
     for _, player in ipairs(players.all()) do
@@ -116,17 +129,9 @@ modes.register{ on_start = function()
   end)
 
   if not lock then return end
-  local function look()
-    for _, player in ipairs(lock.area:players()) do
-      if player.is_valid and is_police(player) then
-        door.door.is_open = true
-        return
-      end
-    end
-    door.door.is_open = false
-  end
-  lock.area.entered:connect(look)
-  lock.area.left:connect(look)
-  players.left:connect(look)                           -- whoever leaves the game doesn't raise "left" above
-  look()                                               -- from now on the door's own sensor is off
+  lock.area.entered:connect(look_at_cell)
+  lock.area.left:connect(look_at_cell)
+  players.joined:connect(look_at_cell)
+  players.left:connect(look_at_cell)                   -- whoever leaves the game doesn't raise "left" above
+  look_at_cell()                                       -- from now on the door's own sensor is off
 end }
