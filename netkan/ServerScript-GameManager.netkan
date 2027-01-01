@@ -1,0 +1,33 @@
+identifier: ServerScript-GameManager
+name: ServerScript-GameManager
+abstract: A server script for WobblyScript. After each game the players vote on the next one, and new players are welcomed.
+author: Wobbly-CWAN
+license: LGPL-3.0
+resources:
+  homepage: https://github.com/Wobbly-CWAN/ScriptPacks
+  repository: https://github.com/Wobbly-CWAN/ScriptPacks
+  bugtracker: https://github.com/Wobbly-CWAN/ScriptPacks/issues
+  manual: https://github.com/Wobbly-CWAN/ScriptPacks/tree/HEAD/packs/game-manager
+$kref: '#/ckan/github/Wobbly-CWAN/ScriptPacks/asset_match/^ServerScript-GameManager-[0-9][^/]*\.zip$'
+x_netkan_github:
+  prereleases: false
+x_netkan_version_edit:
+  find: '^ServerScript-GameManager-'
+  replace: ''
+# It runs on the host only.
+x_cwan_network: host
+depends:
+  - any_of:
+      - { name: WobblyScript, min_version: 1.2.0 }
+      - { name: WobblyScript-IL2CPP, min_version: 1.2.0 }
+  - any_of:
+      - { name: WobblyScript-Utilities, min_version: 0.1.0 }
+      - { name: WobblyScript-Utilities-IL2CPP, min_version: 0.1.0 }
+suggests:
+  - name: GameMode-Football
+  - name: GameMode-HideAndSeek
+  - name: GameMode-Race
+  - name: GameMode-Roleplaying
+install:
+  - find: game-manager
+    install_to: CWAN/scripts

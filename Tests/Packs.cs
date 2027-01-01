@@ -52,7 +52,8 @@ namespace ScriptPacks.Tests
         [Case]
         private static void PK3()
         {
-            foreach (var id in Packs.Ids)
+            // The game manager has no game of its own: GameManager.cs starts it beside others.
+            foreach (var id in Packs.Ids.Where(id => id != "game-manager"))
             {
                 var s = new Scene(id, 2, NeedsMap(id) ? MapStandIn.Load(id + ".wobblymap") : null);
                 s.Start();
