@@ -5,7 +5,8 @@
 --
 -- For a pitch of your own, place these markers with Map Overlay:
 --   "Match ball"              where the ball drops in. A loose ball of yours with this name is used instead of ours
---   "Red goal", "Blue goal"   box markers, one in each goal, a few metres deep, facing the middle
+--   "Red goal", "Blue goal"   box markers, one in each goal, facing the middle: 3 m deep or more and 6 m high. The middle of
+--                              the ball has to get inside, and that is 2 m above the ground
 --   "Field"                   a box marker around the whole pitch, at least 15 m high: outside it the ball is out
 --   "Red start", "Blue start" where the teams kick off; several of each are fine
 --   "Field corner"            optional, one in each corner: gets a flag
@@ -17,6 +18,7 @@ local utilities = use("utilities")
 local things = use("mapoverlay.things")                -- nil without Map Overlay
 
 local GOALS = 5
+local STALE_SECONDS = 120                              -- no goal for so long: the ball goes back to the middle
 local DROP = 5                                         -- the ball drops in from so high: nobody can stand in its place
 local NEEDED = { "Blue goal", "Blue start", "Field", "Match ball", "Red goal", "Red start" }
 local AREAS = { ["Blue goal"] = "area", ["Red goal"] = "area", ["Field"] = "area" }
@@ -57,7 +59,7 @@ local function pitch_around(middle)
   end
   return {
     middle = middle, podium = middle, field = areas.box(middle:offset(0, -3, 0), 26, 40, 44),
-    goals = { Red = areas.box(red:offset(0, -1, 0), 7, 6, 3), Blue = areas.box(blue:offset(0, -1, 0), 7, 6, 3) },
+    goals = { Red = areas.box(red:offset(0, -1, 0), 7, 9, 3), Blue = areas.box(blue:offset(0, -1, 0), 7, 9, 3) },
     boards = { Red = red:right(5.5), Blue = blue:right(5.5) },
     starts = { Red = { middle:forward(-9) }, Blue = { blue:forward(9) } },
     flags = flags,
@@ -93,7 +95,19 @@ modes.register{ on_start = function()
   local function put_in(team, player)
     table.insert(team.players, player)
     player:tint(team.color)
-    player:banner("You are " .. team.name .. "! Kick the ball into the goal with the " ..
+  end
+  local function team_of(player)
+    for _, team in ipairs({ red, blue }) do
+      for i, member in ipairs(team.players) do
+        if member == player then return team, i end
+      end
+    end
+  end
+  local function tell(player)
+    local team = team_of(player)
+    if not team then return end                        -- left in the meantime
+    -- With the name: two players in split screen read each other's banners.
+    player:banner(player.name .. ": You are " .. team.name .. "! Kick the ball into the goal with the " ..
       (team == red and "blue" or "red") .. " board")
   end
 
@@ -101,25 +115,34 @@ modes.register{ on_start = function()
   players.joined:connect(function(player)              -- also runs for everyone already here
     local team = #red.players <= #blue.players and red or blue
     put_in(team, player)
-    if playing then players.teleport(team.starts, { player }) end
+    if playing then
+      players.teleport(team.starts, { player })
+      task.wait(5)                                     -- a joiner still sees the loading picture
+    end
+    tell(player)
+  end)
+  players.respawned:connect(function(player)           -- the game puts them at a bus stop, maybe far away
+    local team = team_of(player)
+    if playing and team then players.teleport(team.starts, { player }) end
   end)
   players.left:connect(function(player)
-    for _, team in ipairs({ red, blue }) do
-      for i = #team.players, 1, -1 do
-        if team.players[i] == player then table.remove(team.players, i) end
-      end
-    end
+    local team, i = team_of(player)
+    if team then table.remove(team.players, i) end
   end)
 
   local function line_up()
     local big, small = red, blue
     if #blue.players > #red.players then big, small = blue, red end
-    while #big.players > #small.players + 1 do put_in(small, table.remove(big.players)) end
+    while #big.players > #small.players + 1 do
+      local player = table.remove(big.players)
+      put_in(small, player)
+      tell(player)
+    end
     players.teleport(red.starts, red.players)
     players.teleport(blue.starts, blue.players)
   end
 
-  local ball_due = false                               -- the ball has to go back to the middle
+  local ball_due = pitch.ball ~= nil                   -- the ball has to go back to the middle; a placed one may lie in a goal
   local function put_back()
     if pitch.ball then return ball:move_back() end
     return ball:teleport(drop)
@@ -139,25 +162,29 @@ modes.register{ on_start = function()
   playing = true
   show_score()
   line_up()
-  local last_inside = time.now()
+  local last_inside, last_kick_off = time.now(), time.now()
   while red.goals < GOALS and blue.goals < GOALS do
     if #players.all() < 2 then return modes.stop("Only one player is left") end
     if not ball.position then                          -- the game took it: it comes back by itself
       last_inside = time.now()
     elseif ball_due then
       ball_due = not put_back()
-      last_inside = time.now()
+      last_inside, last_kick_off = time.now(), time.now()
       if ball_due then
         players.banner("Clear the middle, the ball is coming")   -- shown once in 10 seconds, however often it's asked
         task.wait(0.4)
       end
     elseif red.goal:contains(ball) then goal_for(blue)
     elseif blue.goal:contains(ball) then goal_for(red)
+    elseif time.now() > last_kick_off + STALE_SECONDS then
+      players.banner("No goal for " .. STALE_SECONDS / 60 .. " minutes: the ball goes back to the middle")
+      ball_due = true
     elseif pitch.field:contains(ball) then last_inside = time.now()
     elseif time.now() > last_inside + 1 then ball_due = true end
     task.wait(0.1)
   end
 
+  playing = false                                      -- the podium holds everybody now
   local winner, loser = red, blue
   if blue.goals > red.goals then winner, loser = blue, red end
   if not pitch.ball then ball:remove() end

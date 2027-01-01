@@ -113,7 +113,7 @@ namespace ScriptPacks.Tests
 
             s.Host.Teleports.Clear();
             s.Join(6);
-            s.Seconds(1);
+            s.Seconds(6);           // the instruction waits for the joiner's loading picture
             Expect.That(Told(s, 6, "You are Blue!"), "the joiner isn't in the smaller team" + s.Said());
             var to = s.Host.Teleports.Single(t => t.Id == 6);
             Expect.That(to.X > 110, "the joiner isn't at Blue's start: " + to.X);
@@ -231,13 +231,14 @@ namespace ScriptPacks.Tests
         {
             var own = new MapThing { Kind = "football", Name = "Match ball", Loose = true };
             var s = Kickoff(2, Pitch(own));
+            Expect.Equal(1, own.MovedBack, "moved back at the start");
             own.X = 20;
             s.Seconds(2);
-            Expect.Equal(1, own.MovedBack, "moved back when out");
+            Expect.Equal(2, own.MovedBack, "moved back when out");
             (own.Y, own.Z) = (0.5, 18);
             s.Seconds(6);
             s.Heard("Goal for Red!");
-            Expect.Equal(2, own.MovedBack, "moved back after the goal");
+            Expect.Equal(3, own.MovedBack, "moved back after the goal");
             Expect.Equal(0, s.Alive("football_large").Count + s.Host.Removes.Count, "balls spawned or things removed");
             s.NoErrors();
         }
@@ -282,6 +283,75 @@ namespace ScriptPacks.Tests
             s.End();
             s.NothingLeft();
             s.NoErrors();
+        }
+
+        // A placed ball that still lies in a goal, from the game before: no goal.
+        [Case]
+        private static void FB11()
+        {
+            var own = new MapThing { Kind = "football", Name = "Match ball", Loose = true };
+            var map = Pitch(own);
+            var s = new Scene("football", 2, map);
+            (own.Y, own.Z) = (2, 18);
+            s.Start();
+            s.Seconds(3);
+            Expect.Equal(0, Count(s, "Goal for"), "goals" + s.Said());
+            Expect.Equal(0.0, own.Z, "the ball isn't in the middle");
+            s.NoErrors();
+        }
+
+        // Nobody scores, or somebody keeps the ball: after two minutes it goes back to the middle.
+        [Case]
+        private static void FB12()
+        {
+            var s = Kickoff(2);
+            Kick(s, 120, 2, 112);
+            s.Seconds(110);
+            Expect.That(!AtDrop(Ball(s)), "back too soon");
+            s.Seconds(15);
+            Expect.That(AtDrop(Ball(s)), "not back" + s.Said());
+            Expect.Equal(1, Count(s, "No goal for 2 minutes"), "told");
+            s.NoErrors();
+        }
+
+        // Somebody who died comes back at a bus stop: to their team's start, but not away from the podium.
+        [Case]
+        private static void FB13()
+        {
+            var s = Kickoff(2);
+            s.Put(2, 500, 1, 500);
+            s.Host.BodyIds[2] = 52;
+            s.Seconds(1);
+            Expect.That(s.Host.PlayerById(2).Value.X < 130, "not brought back");
+            for (int i = 0; i < 5; i++) Score(s, "Red");
+            s.Seconds(8);
+            s.Host.Teleports.Clear();
+            s.Host.BodyIds[2] = 53;
+            s.Seconds(3);
+            Expect.That(s.Host.Teleports.Where(t => t.Id == 2).All(t => t.X > 105 && t.X < 115), "taken off the podium");
+        }
+
+        // The middle of the real ball is 1.96 m above the ground: lying, bouncing and at the back of each goal it counts.
+        [Case]
+        private static void FB14()
+        {
+            foreach (var at in new[] { (0f, 1.96f), (0f, 4.9f), (4.5f, 1.96f) })
+            {
+                var s = Kickoff(2, MapStandIn.Load("football.wobblymap"));
+                Kick(s, 623, 13.5872f + at.Item2, -1188 - at.Item1);
+                s.Seconds(6);
+                Expect.Equal(1, Count(s, "Goal for Blue!"), "Red goal at " + at + s.Said());
+                Kick(s, 623, 13.5872f + at.Item2, -1156 + at.Item1);
+                s.Seconds(6);
+                Expect.Equal(1, Count(s, "Goal for Red!"), "Blue goal at " + at + s.Said());
+            }
+            foreach (float y in new[] { 1.96f, 7.5f })
+            {
+                var s = Kickoff(2);
+                Kick(s, 128, y, 100);
+                s.Seconds(5);
+                Expect.Equal(1, Count(s, "Goal for Red!"), "around the host, at " + y);
+            }
         }
     }
 }
