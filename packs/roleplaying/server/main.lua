@@ -20,7 +20,7 @@ local STRAY_SECONDS = 120                              -- a box that lies still 
 
 local function coins(player) return player.data:get("coins", 0) end
 local function show_coins(player) player:status("Coins: " .. coins(player)) end
-local function add(player, amount)                     -- real money: player:give_money, player:take_money
+local function add(player, amount)                     -- the only place coins change
   player.data:set("coins", coins(player) + amount)
   show_coins(player)
 end
