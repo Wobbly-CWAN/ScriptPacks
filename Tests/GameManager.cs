@@ -182,8 +182,10 @@ namespace ScriptPacks.Tests
             s.Host.NoToolkit.Clear();
             s.Rig.Eval(s.Pack, "players.status('x')");
             s.Join(2);
-            Plays(s, "apples:play");
+            s.Seconds(5);                               // between "enough players" and the game's start
+            Expect.Equal("game-manager:next", Mode(s), "before the game");
             Expect.Equal(null, s.Host.Statuses.LastOrDefault(l => l.Id == 2).Text, "the status line stays");
+            Plays(s, "apples:play");
             s.NoErrors();
         }
 
@@ -389,7 +391,7 @@ namespace ScriptPacks.Tests
         private static void GMP()
         {
             var s = Manager(2);
-            var games = Games(s, "Apples", "Bears", "Cars", "Dogs", "Eels");
+            var games = Games(s, "Apples", "Bears", "Cars", "Dogs", "Eels", "Frogs");
             Pick(s, "apples:play");
             Finish(s, games[0]);
             for (int vote = 0; vote < 8; vote++)
