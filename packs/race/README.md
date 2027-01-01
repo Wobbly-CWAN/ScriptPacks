@@ -33,7 +33,7 @@ Give the markers these tags in their Change window.
 |---|---|---|
 | `start` | start place | where the racers begin, facing the first checkpoint. Number them from 1 |
 | `checkpoint` | box or ring marker | across the road, numbered 1, 2, 3 and so on. Vehicles have to count for it |
-| `back` | start place | optional: where a racer comes back to after the checkpoint with the same number |
+| `back` | start place | where a racer comes back to after the checkpoint with the same number. Without one, they come back to the middle of the checkpoint's bottom side. If that lies below the road, the vehicle appears inside the road, so place a `back` marker on the road there |
 | `change` | start place | optional: like `back`, and from here on they drive what its value `vehicle` says |
 | `podium` | start place | optional: flat ground with about 12 m free in front and behind, facing the camera |
 | `flag` | any flag | your own flags. Without any, the mode puts two at each checkpoint |
