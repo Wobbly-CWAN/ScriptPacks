@@ -544,5 +544,18 @@ namespace ScriptPacks.Tests
             s.Put(1, 0, 0, 0);
             UntilBoards(s, 2);
         }
+
+        // A game that fails after it has been played is followed by the break like any other.
+        [Case]
+        private static void GMV()
+        {
+            var s = Manager(2, "choose=turns", "pause=15");
+            Game(s, "apples", "Apples", "task.wait(60) error('boom')");
+            Games(s, "Bears");
+            s.Start();
+            Plays(s, "apples:play");
+            s.Seconds(90);
+            Expect.Equal(2, Told(s, "The next game starts in"), "a break after the failed game");
+        }
     }
 }

@@ -14,6 +14,7 @@ local OWN = "game-manager"
 local NO_GAME = "No game can start. The host needs to check the game packs"
 local last            -- the id of the game that was on last
 local note            -- why the last one couldn't be played, still to be told
+local refused = false -- the last one didn't start, so the next follows without a break
 local broken = {}     -- games that couldn't be played since the last one that could, by id
 local stuck = false   -- no game could start: the next player who joins may change that
 local over_at         -- when the time of the game this pack has started is up
@@ -77,7 +78,7 @@ end
 -- how: "finished", "refused" (it didn't start), "failed" (an error), "switched" or "stopped" (somebody chose).
 modes.ended:connect(function(mode, how, why)
   if mode.pack == OWN then return break_ended(how, why) end
-  last, stuck, over_at = mode.id, false, nil
+  last, stuck, over_at, refused = mode.id, false, nil, how == "refused"
   if how == "switched" or how == "stopped" then return end      -- somebody has chosen already
   if how == "finished" then
     broken, note = {}, nil
@@ -166,8 +167,9 @@ end
 modes.register{ id = "next", on_start = function()
   stuck = false
   if #playable() == 0 then return false, no_game_left() end
-  if note then
-    tell_note()                                         -- nothing was played, so there's no second break
+  tell_note()
+  if refused then
+    refused = false                                     -- nothing was played, so there's no second break
   else
     change_world()
     pause()
