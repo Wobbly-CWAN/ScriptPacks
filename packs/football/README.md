@@ -53,9 +53,8 @@ Only the host needs WobblyScript. Players without mods see the ball, the flags, 
 
 Test programs moved the players; nobody sat at the controls. The game version was 1.2. On Steam, one PC hosted and a second PC, without our mods but with BepInEx and a small test plugin, joined by IP address over the local network.
 
-<!-- update after the next football run -->
+- With a joined player, on the pitch around the host: the joined player pushed the ball into a goal and carried it in, and each goal counted once. A ball held for 2 minutes went back to the middle. A player who respawned or joined late got to their team. Changing to another game mode took the ball, the boards and the team colours away.
 - With a joined player, on a pitch built with Map Overlay: five goals on the boards, a ball out of the field, the podium, and the next match.
-- With a joined player, on the pitch around the host, with the version before this one (it differs in the "Goal for" banner): the joined player pushed the ball into a goal and carried it in, a held ball went back after 2 minutes, and a player who respawned or joined late got to their team.
 - On PC Game Pass, on one PC with two split-screen players, with an earlier test version: a match on the pitch around the host, up to the podium.
 
 Joining by IP address was tested. Joining through a Steam lobby, with the Crossplay exe or from PC Game Pass wasn't.
