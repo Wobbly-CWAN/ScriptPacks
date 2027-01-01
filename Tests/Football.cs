@@ -360,6 +360,10 @@ namespace ScriptPacks.Tests
                 Kick(s, 128, y, 100);
                 s.Seconds(5);
                 Expect.Equal(1, Count(s, "Goal for Red!"), "around the host, at " + y);
+                s.Seconds(2);
+                Kick(s, 92, y, 100);
+                s.Seconds(5);
+                Expect.Equal(1, Count(s, "Goal for Blue!"), "around the host, the other goal at " + y);
             }
         }
     }

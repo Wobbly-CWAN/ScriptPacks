@@ -157,6 +157,7 @@ namespace ScriptPacks.Tests
             Expect.That(!Police(s, 2), "blue after the end");
             s.NothingLeft();
             Away(s, 2);
+            s.Host.Banners.Clear();
             s.Start();
             s.Seconds(2);
             Expect.That(Police(s, 2), "not blue again");
