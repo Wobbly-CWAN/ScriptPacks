@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/pack.sh --check
+
+  test:
+    # Off until WobblyScript and WobblyScript-Utilities have the tags written in Tests/versions.txt.
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ScriptPacks
+      - id: versions
+        run: cat ScriptPacks/Tests/versions.txt >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Wobbly-CWAN/WobblyScript
+          ref: ${{ steps.versions.outputs.WOBBLYSCRIPT }}
+          path: WobblyScript
+      - uses: actions/checkout@v4
+        with:
+          repository: Wobbly-CWAN/WobblyScript-Utilities
+          ref: ${{ steps.versions.outputs.UTILITIES }}
+          path: WobblyScript-Utilities
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0'
+      - run: sudo apt-get update && sudo apt-get install -y mono-devel
+      - run: dotnet build ScriptPacks/Tests
+      - run: dotnet ScriptPacks/Tests/bin/Debug/net6.0/ScriptPacks.Tests.dll
+      - run: mono ScriptPacks/Tests/bin/Debug/net48/ScriptPacks.Tests.exe
