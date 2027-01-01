@@ -11,9 +11,12 @@
 local utilities = use("utilities")
 
 local OWN = "game-manager"
+local NO_GAME = "No game can start. The host needs to check the game packs"
 local last            -- the id of the game that was on last
 local note            -- why the last one couldn't be played, still to be told
 local broken = {}     -- games that couldn't be played since the last one that could, by id
+local stuck = false   -- no game could start: the next player who joins may change that
+local over_at         -- when the time of the game this pack has started is up
 
 local function can_play(mode)
   return mode.pack ~= OWN and not broken[mode.id]
@@ -32,14 +35,17 @@ local function tell_note()
   note = nil
 end
 
+local function running()
+  for _, mode in ipairs(modes.all()) do
+    if mode.is_running then return mode end
+  end
+end
+
 -- What is on right now, for somebody who joins.
 local function now()
-  for _, mode in ipairs(modes.all()) do
-    if mode.is_running then
-      return mode.pack == OWN and "The next game is being chosen" or "Now playing: " .. mode.name
-    end
-  end
-  return "No game is running right now"
+  local mode = running()
+  if not mode then return "No game is running right now" end
+  return mode.pack == OWN and "The next game is being chosen" or "Now playing: " .. mode.name
 end
 
 -- This also runs for everyone who is there when the pack loads.
@@ -47,6 +53,18 @@ players.joined:connect(function(player)
   if not settings.welcome then return end
   task.wait(8)                                          -- the game's own messages first
   if player.is_valid then player:banner("Welcome, " .. player.name .. "!\n" .. now()) end
+end)
+
+-- Some games need more players than were there.
+players.joined:connect(function()
+  if stuck and not running() then modes.start(OWN .. ":next") end
+end)
+
+-- Some games have no end of their own, such as Roleplaying. A game the host has picked goes on as long as the host likes.
+task.every(5, function()
+  if over_at and time.now() > over_at and modes.start(OWN .. ":next") then
+    players.banner("Time is up for this game")
+  end
 end)
 
 -- "Next game" itself has ended. When it stopped by itself, the players are told why.
@@ -59,13 +77,15 @@ end
 -- how: "finished", "refused" (it didn't start), "failed" (an error), "switched" or "stopped" (somebody chose).
 modes.ended:connect(function(mode, how, why)
   if mode.pack == OWN then return break_ended(how, why) end
-  last = mode.id
+  last, stuck, over_at = mode.id, false, nil
   if how == "switched" or how == "stopped" then return end      -- somebody has chosen already
   if how == "finished" then
     broken, note = {}, nil
   else
     broken[mode.id] = true
-    note = mode.name .. " can't be played now: " .. (how == "refused" and why or "it has an error")
+    if how == "failed" then why = "it has an error"
+    elseif #why > 44 then why = "the host can read why" end      -- a banner has four short lines; the host's feed has it all
+    note = mode.name .. " can't be played now: " .. why
   end
   local ok, problem = modes.start(OWN .. ":next")
   if not ok and problem == "not allowed" then
@@ -108,8 +128,10 @@ local function choose(games)
   if settings.choose == "chance" or #picked == 1 then return picked[1] end
   local names = {}
   for i, game in ipairs(picked) do names[i] = game.name end
-  local winner = utilities.vote("Which game next?", names, { seconds = settings.vote_seconds })
-  return picked[winner or math.random(#picked)]         -- nobody voted: by chance
+  local winner, why = utilities.vote("Which game next?", names, { seconds = settings.vote_seconds })
+  if winner then return picked[winner] end
+  if why ~= "nobody voted" then players.banner("The boards can't be placed here. The next game is chosen by chance") end
+  return picked[math.random(#picked)]
 end
 
 local function enough_players()
@@ -124,38 +146,49 @@ local function wait_for_players()
   players.status(nil)
 end
 
-local function announce_pause()
+-- The vote and most games begin where the host stands, and somebody who died has no place for a moment.
+local function wait_for_host()
+  while not players.all()[1].position do task.wait(1) end
+end
+
+local function pause()
   if settings.pause == 0 then return end
   local what = (settings.choose == "vote" and #playable() > 1) and "Vote for the next game" or "The next game starts"
   players.banner(what .. " in " .. settings.pause .. " seconds")
+  task.wait(settings.pause)
+end
+
+local function no_game_left()
+  broken, stuck = {}, true                              -- the next time, all are tried again
+  return NO_GAME
 end
 
 modes.register{ id = "next", on_start = function()
-  if #playable() == 0 then
-    broken = {}                                         -- the next time the host picks "Next game", all are tried again
-    return false, "No game can start. The host needs to check the game packs"
+  stuck = false
+  if #playable() == 0 then return false, no_game_left() end
+  if note then
+    tell_note()                                         -- nothing was played, so there's no second break
+  else
+    change_world()
+    pause()
   end
-  tell_note()
-  change_world()
-  announce_pause()
-  task.wait(settings.pause)
   while true do
     wait_for_players()
+    wait_for_host()
     local games = playable()                            -- a pack may have stopped in the meantime
-    if #games == 0 then return modes.stop("No game can start. The host needs to check the game packs") end
+    if #games == 0 then return modes.stop(no_game_left()) end
     local game = choose(games)
     players.banner("Next: " .. game.name)
     task.wait(8)                                        -- a banner may still be ahead of it in the queue
+    wait_for_host()
     if enough_players() then                            -- if somebody has left since the vote, wait again
       local ok, why = modes.start(game.id)
-      if ok then return end                             -- this mode ends when the game starts
-      if why == "not allowed" then
-        return modes.stop("The host has to allow Game Manager to start game modes")
-      elseif why == "still busy, try again in a moment" then
-        task.wait(2)                                    -- another script is starting a mode
-      else
-        broken[game.id] = true
+      if ok then
+        if settings.longest > 0 then over_at = time.now() + settings.longest * 60 end
+        return                                          -- this mode ends when the game starts
       end
+      if why == "not allowed" then return modes.stop("The host has to allow Game Manager to start game modes") end
+      task.wait(2)                                      -- another script is starting a mode, or the game's pack has stopped
     end
   end
 end }

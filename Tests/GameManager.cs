@@ -419,5 +419,130 @@ namespace ScriptPacks.Tests
             Expect.Equal(0, s.Host.Objects.Count, "things made");
             s.NoErrors();
         }
+
+        // The four real modes on the football map, in turn. Two find no markers of their own, and Roleplaying has no end.
+        [Case]
+        private static void GMQ()
+        {
+            var s = new Scene("game-manager", 2, MapStandIn.Load("football.wobblymap"));
+            s.Host.Settings["game-manager/choose"] = "turns";
+            foreach (var id in new[] { "football", "hide-and-seek", "race", "roleplaying" })
+            {
+                var dir = Packs.Dir(id);
+                foreach (var permission in Rig.Info(dir).Manifest.Permissions) s.Rig.Approved.Add(id + "/" + permission);
+                s.Rig.Start(dir);
+            }
+            s.Rig.Idle();
+            Pick(s, "football:football");
+            Finish(s, s.Rig.S.ActiveMode.Pack);
+            Plays(s, "roleplaying:town");
+            s.Heard("Hide and seek can't be played now: the host can read why");
+            s.Heard("Race can't be played now: The race needs a marker with the tag start");
+            Expect.That(s.Host.Feeds.Any(f => f.Contains("needs this marker too: Seeker waits")), "the host reads the whole reason");
+            Expect.Equal(1, Told(s, "The next game starts in"), "breaks: none after a game that didn't start");
+            s.Seconds(19 * 60);
+            Expect.Equal("roleplaying:town", Mode(s), "before its time is up");
+            s.Seconds(90);
+            s.Heard("Time is up for this game");
+            Plays(s, "football:football");
+        }
+
+        // A game the host has picked has no time limit, also when the manager had started the same one before.
+        [Case]
+        private static void GMR()
+        {
+            var s = Manager(2, "choose=turns", "longest=5");
+            Games(s, "Apples", "Bears");
+            s.Start();
+            Plays(s, "apples:play");
+            Pick(s, "bears:play");
+            Pick(s, "apples:play", 900);
+            Expect.Equal("apples:play", Mode(s), "the host's pick");
+            Expect.Equal(1, Told(s, "Next: "), "started by the manager");
+
+            s = Manager(2, "choose=turns", "longest=0");
+            Games(s, "Apples", "Bears");
+            s.Start();
+            Plays(s, "apples:play");
+            s.Seconds(3600);
+            Expect.Equal("apples:play", Mode(s), "no limit");
+            Expect.Equal(1, Told(s, "Next: "), "started by the manager without a limit");
+        }
+
+        // No game can start with one player: tried again when a second one joins, but not after the host picked "None".
+        [Case]
+        private static void GMS()
+        {
+            foreach (bool none in new[] { false, true })
+            {
+                var s = Manager(1, "choose=turns", "min_players=1");
+                Game(s, "apples", "Apples", "if #players.all() < 2 then return false, 'Apples needs two players' end");
+                s.Start();
+                s.Seconds(60);
+                Expect.Equal("none", Mode(s), "alone");
+                s.Heard(NoGame);
+                if (none)
+                {
+                    Pick(s, "game-manager:next");
+                    Pick(s, "none");
+                }
+                s.Join(2);
+                s.Seconds(60);
+                Expect.Equal(none ? "none" : "apples:play", Mode(s), "with a second player");
+            }
+
+            // The host has picked a game that can start, and then "None": nobody who joins changes that.
+            var t = Manager(1, "choose=turns", "min_players=1");
+            Game(t, "apples", "Apples", "return false, 'no'");
+            t.Start();
+            t.Seconds(60);
+            Game(t, "bears", "Bears");
+            Pick(t, "bears:play");
+            t.Join(2);
+            t.Seconds(60);
+            Expect.Equal("bears:play", Mode(t), "the host's game");
+            Expect.Equal(0, Told(t, "Next: Bears"), "the manager interrupted it");
+            Pick(t, "none");
+            t.Join(3);
+            t.Seconds(60);
+            Expect.Equal("none", Mode(t), "the host's None");
+        }
+
+        // No room for the boards: the players read why there's no vote.
+        [Case]
+        private static void GMT()
+        {
+            var s = Manager(2);
+            Games(s, "Apples", "Bears");
+            for (int i = 0; i < 20; i++) s.Host.SpawnAnswers.Enqueue("blocked");
+            s.Start();
+            s.Until(() => Mode(s).EndsWith(":play", StringComparison.Ordinal), 60, "a game");
+            s.Heard("The boards can't be placed here. The next game is chosen by chance");
+            s.Heard("Next: ");
+        }
+
+        // The host is dead when the game should start: it waits, and the game isn't left out.
+        [Case]
+        private static void GMU()
+        {
+            var s = Manager(2);
+            Game(s, "apples", "Apples", "if not players.all()[1].position then return false, 'no host' end");
+            s.Start();
+            s.Seconds(4);
+            s.Host.Place(1, 0, 0, 0, false);
+            s.Seconds(15);
+            Expect.Equal("game-manager:next", Mode(s), "waiting for the host");
+            s.Put(1, 0, 0, 0);
+            Plays(s, "apples:play");
+            Expect.Equal(0, Told(s, "can't be played"), "blamed");
+
+            s = Manager(2);
+            Games(s, "Apples", "Bears");
+            s.Host.Place(1, 0, 0, 0, false);
+            s.Start();
+            s.Seconds(15);
+            s.Put(1, 0, 0, 0);
+            UntilBoards(s, 2);
+        }
     }
 }
