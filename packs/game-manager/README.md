@@ -14,7 +14,7 @@ Wobbly Life 1.2 (Steam or PC Game Pass) with [WobblyScript](https://github.com/W
 
 ## Start it
 
-**Hosting a game for others:** on the main menu, open **World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick Game Manager and the game modes, tick every "Allow" box that appears for them, and pick "Next game" as the starting game mode. A game started with the game's own Host button runs no packs.
+**Hosting a game for others:** on the main menu, open **Play World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick Game Manager and the game modes, tick every "Allow" box that appears for them, and pick "Next game" as the starting game mode. A game started with the game's own Host button runs no packs.
 
 **Playing offline or in split screen:** open pause > Mods in your world, switch Game Manager and the game modes on and tick every "Allow" box that appears for them. Leave to the main menu and load the world again. Then pick "Next game" as the game mode under pause > Mods.
 

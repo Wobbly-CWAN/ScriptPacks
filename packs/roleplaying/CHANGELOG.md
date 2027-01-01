@@ -17,7 +17,7 @@ A town of your own is optional. It needs Map Overlay 0.4.0 and Build Mode 0.4.0 
 
 ### Start it
 
-**Hosting a game for others:** on the main menu, open **World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick Roleplaying, tick every "Allow Roleplaying" box, and pick "Roleplaying" as the starting game mode. A game started with the game's own Host button runs no packs.
+**Hosting a game for others:** on the main menu, open **Play World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick Roleplaying, tick every "Allow Roleplaying" box, and pick "Roleplaying" as the starting game mode. A game started with the game's own Host button runs no packs.
 
 **Playing offline or in split screen:** open pause > Mods in your world, switch Roleplaying on and tick every "Allow Roleplaying" box. Leave to the main menu and load the world again. Then pick "Roleplaying" as the game mode under pause > Mods.
 

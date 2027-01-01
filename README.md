@@ -27,7 +27,7 @@ The packs will come to CWAN later. CWAN then asks whether it may replace files t
 
 ## Start a pack
 
-**Hosting a game for others:** on the main menu, open **World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick the packs, tick their "Allow" boxes, and pick the starting game mode. A game started with the game's own Host button runs no packs.
+**Hosting a game for others:** on the main menu, open **Play World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick the packs, tick their "Allow" boxes, and pick the starting game mode. A game started with the game's own Host button runs no packs.
 
 **Playing offline or in split screen:** open pause > Mods in your world, switch the pack on and tick its "Allow" boxes. Leave to the main menu and load the world again. Then pick the game mode under pause > Mods.
 
