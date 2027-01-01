@@ -157,8 +157,10 @@ namespace ScriptPacks.Tests
 
             s.Host.Teleports.Clear();
             s.Join(4);
-            s.Seconds(6);           // the instruction waits for the joiner's loading picture
-            Expect.That(Told(s, 4, "you seek!"), "a late joiner isn't told" + s.Said());
+            s.Seconds(1);
+            Expect.That(!Told(s, 4, "you seek!"), "told behind the loading picture");
+            s.Seconds(5);
+            Expect.That(Told(s, 4, "P4: Hide and seek is on, and you seek!"), "a late joiner isn't told" + s.Said());
             Expect.Equal(110f, s.Host.Teleports.Single(t => t.Id == 4).X, "not brought to the start");
             Expect.Equal(Colour("red"), s.Host.Bodies[4].Now, "colour");
 
@@ -287,6 +289,7 @@ namespace ScriptPacks.Tests
         {
             var s = Hide(3);
             uint seeker = Search(s);
+            Expect.That(Told(s, seeker, s.Host.PlayerById(seeker).Value.Name + ": You seek!"), "the banner has no name" + s.Said());
             s.Put(seeker, 500, 1, 500);
             s.Seconds(8);
             Expect.That(s.Host.PlayerById(seeker).Value.X < 150, "the seeker isn't brought back");
@@ -306,6 +309,27 @@ namespace ScriptPacks.Tests
             Podium(s);
             s.Until(() => s.Host.Banners.Any(b => b.Text.Contains("came in place")), 30, "places");
             Expect.Equal(9, Points(s, helper), "the helper's points");
+            s.NoErrors();
+        }
+
+        // Who joins as the round ends, or on the podium, isn't made a seeker or told to seek.
+        [Case]
+        private static void HS13()
+        {
+            var s = Hide(2);
+            uint seeker = Search(s);
+            s.Join(3);
+            s.Seconds(1);
+            foreach (var id in new uint[] { 1, 2 }.Where(id => id != seeker))
+                Find(s, seeker, id);
+            Find(s, seeker, 3);
+            Podium(s);
+            s.Host.Teleports.Clear();
+            s.Join(4);
+            s.Seconds(6);
+            Expect.That(!Told(s, 3, "Hide and seek is on") && !Told(s, 4, "you seek!"), "told after the round" + s.Said());
+            Expect.That(!s.Host.Bodies[4].Now.Equals(Colour("red")), "a seeker on the podium");
+            Expect.That(s.Host.Teleports.All(t => t.Id != 4), "moved on the podium");
             s.NoErrors();
         }
     }
