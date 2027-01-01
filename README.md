@@ -9,12 +9,11 @@ Game modes and server scripts for Wobbly Life, written in Lua for [WobblyScript]
 
 | Pack | What it is | Needs |
 |---|---|---|
-| [GameMode-Football](packs/football/README.md) 1.0.0 | Red against Blue with a big ball, five goals win | WobblyScript, WobblyScript-Utilities |
 | [GameMode-HideAndSeek](packs/hide-and-seek/README.md) 1.0.0 | Whoever is found seeks too | WobblyScript, WobblyScript-Utilities |
 | [GameMode-Roleplaying](packs/roleplaying/README.md) 1.0.0 | A small town with coins, burgers and police | WobblyScript |
 | [ServerScript-GameManager](packs/game-manager/README.md) 1.0.0 | The players vote on the next game | WobblyScript, WobblyScript-Utilities |
 
-[GameMode-Race](packs/race/README.md) comes with Map Overlay 0.4.0.
+[GameMode-Football](packs/football/README.md) is next, after its last test. [GameMode-Race](packs/race/README.md) comes with Map Overlay 0.4.0.
 
 They need Wobbly Life 1.2 (Steam or PC Game Pass), [WobblyScript](https://github.com/Wobbly-CWAN/WobblyScript) 1.2.0 or newer and, where listed, [WobblyScript-Utilities](https://github.com/Wobbly-CWAN/WobblyScript-Utilities) 0.1.0 or newer. Only the host needs them and the packs: players without mods join as usual, and see what the game puts into the world and its messages. They don't see markers. Building a pitch, field or town of your own is optional. It needs Map Overlay 0.4.0 and Build Mode 0.4.0 or newer.
 
@@ -22,7 +21,7 @@ They need Wobbly Life 1.2 (Steam or PC Game Pass), [WobblyScript](https://github
 
 1. Install WobblyScript, and WobblyScript-Utilities if a pack needs it, with CWAN or by hand.
 2. Download a pack's zip from the [releases page](https://github.com/Wobbly-CWAN/ScriptPacks/releases).
-3. Unzip it into `CWAN/scripts/` in the game folder you play with, so that you get for example `CWAN/scripts/football/wobblyscript.json`. Make the `CWAN` and `scripts` folders if they aren't there.
+3. Unzip it into `CWAN/scripts/` in the game folder you play with, so that you get for example `CWAN/scripts/hide-and-seek/wobblyscript.json`. Make the `CWAN` and `scripts` folders if they aren't there.
 
 The packs will come to CWAN later. CWAN then asks whether it may replace files that you unzipped by hand.
 
