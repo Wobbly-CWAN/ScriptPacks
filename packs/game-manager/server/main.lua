@@ -64,6 +64,7 @@ end)
 -- Some games have no end of their own, such as Roleplaying. A game the host has picked goes on as long as the host likes.
 task.every(5, function()
   if over_at and time.now() > over_at and modes.start(OWN .. ":next") then
+    broken = {}                                         -- it has been played, so all are tried again
     players.banner("Time is up for this game")
   end
 end)

@@ -557,5 +557,19 @@ namespace ScriptPacks.Tests
             s.Seconds(90);
             Expect.Equal(2, Told(s, "The next game starts in"), "a break after the failed game");
         }
+
+        // A game that is over because its time is up has been played: one that was refused before is tried again.
+        [Case]
+        private static void GMW()
+        {
+            var s = Manager(2, "choose=turns", "longest=5");
+            Game(s, "apples", "Apples", "if not asked then asked = true return false, 'not yet' end");
+            Games(s, "Bears");
+            s.Start();
+            Plays(s, "bears:play");
+            s.Seconds(5 * 60);
+            Plays(s, "apples:play");
+            s.Heard("Time is up for this game");
+        }
     }
 }
