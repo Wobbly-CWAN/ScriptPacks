@@ -2,6 +2,24 @@
 
 Keeps a game night going. When a game is over, the players choose the next one, and new players are told what is being played.
 
+## What you need
+
+Wobbly Life 1.2 (Steam or PC Game Pass) with [WobblyScript](https://github.com/Wobbly-CWAN/WobblyScript) 1.2.0 or newer and [WobblyScript-Utilities](https://github.com/Wobbly-CWAN/WobblyScript-Utilities) 0.1.0 or newer. Only the host needs them, and this pack: players without mods join as usual.
+
+## Install by hand
+
+1. Install WobblyScript and WobblyScript-Utilities first, with CWAN or by hand.
+2. Unzip `ServerScript-GameManager-1.0.0.zip` into `CWAN/scripts/` in the game folder you play with, so that you get `CWAN/scripts/game-manager/wobblyscript.json`. Make the `CWAN` and `scripts` folders if they aren't there. The same zip is for Steam and PC Game Pass.
+3. Install the game modes you want to play in the same way.
+
+## Start it
+
+**Hosting a game for others:** on the main menu, open **World** and press **Custom Game**. In the "Custom Multiplayer Game" window, under "Script packs", tick Game Manager and the game modes, tick every "Allow" box that appears for them, and pick "Next game" as the starting game mode. A game started with the game's own Host button runs no packs.
+
+**Playing offline or in split screen:** open pause > Mods in your world, switch Game Manager and the game modes on and tick every "Allow" box that appears for them. Leave to the main menu and load the world again. Then pick "Next game" as the game mode under pause > Mods.
+
+[The guide to Lua scripts](https://wobbly-cwan.github.io/mod-development/lua-scripts.html) explains more about script packs.
+
 ## How to play
 
 Install this script and the game modes you want to play. In the Custom Multiplayer Game window, tick Game Manager and the game modes, allow what they ask for, and pick "Next game" as the starting game mode. It needs WobblyScript and WobblyScript-Utilities.
@@ -34,3 +52,14 @@ The manager can't kick or ban anybody.
 ## Players without mods
 
 They see the boards and all messages, and vote like everybody else.
+
+## What was tested
+
+Test programs moved the players; nobody sat at the controls. The game version was 1.2. On Steam, one PC hosted and a second PC, without our mods but with BepInEx and a small test plugin, joined by IP address over the local network.
+
+- With a joined player: the welcome, the break, votes by walking to a board, the chosen game starting, the next vote after it ended, waiting for a second player, the host picking another game or "None", and a game that can't start being left out.
+- The games it started were earlier versions of Football, Hide and seek and Roleplaying.
+
+Not tested in the game: "In turn" and "By chance", the time limit for a game, and Race. Not tested on PC Game Pass.
+
+Joining by IP address was tested. Joining through a Steam lobby, with the Crossplay exe or from PC Game Pass wasn't.
