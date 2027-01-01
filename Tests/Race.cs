@@ -447,6 +447,21 @@ namespace ScriptPacks.Tests
             s.NoErrors();
         }
 
+        // Whoever didn't finish has no status line left when the podium stands.
+        [Case]
+        private static void RC19()
+        {
+            var map = Course();
+            map.Add(Place("podium", 1, -60));
+            var s = Go(map);
+            foreach (var checkpoint in Checkpoints(map)) Pass(s, 2, checkpoint);
+            Expect.That(s.Host.Statuses.LastOrDefault(x => x.Id == 1).Text == "Checkpoint 1 of 3", "no status for 1 in the race" + s.Said());
+            s.Until(() => s.Alive("foam_half_oblong").Count > 0, 90, "the podium");
+            s.Seconds(2);
+            Expect.Equal(null, s.Host.Statuses.LastOrDefault(x => x.Id == 1).Text, "status of 1 on the podium");
+            s.NoErrors();
+        }
+
         // A name that is no vehicle: one message with the marker and the value, and nothing starts.
         [Case]
         private static void RC17()

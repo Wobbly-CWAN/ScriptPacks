@@ -192,7 +192,10 @@ modes.register{ on_start = function()
   for _, player in ipairs(finished) do
     if player.is_valid then table.insert(ranking, player) end
   end
-  for _, racer in ipairs(late) do table.insert(ranking, racer.player) end
+  for _, racer in ipairs(late) do
+    racer.player:status(nil)                           -- "Checkpoint 3 of 8" would stay over the podium
+    table.insert(ranking, racer.player)
+  end
 
   local shown = false
   if #finished == 0 then
