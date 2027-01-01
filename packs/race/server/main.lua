@@ -100,13 +100,18 @@ modes.register{ on_start = function()
     racer.player:status(text)
   end
 
+  local INTRO = "Drive through the flags in order. Stuck? Get out, and you're back at the last one"
+  local quiet_until = nil   -- until then the instruction is on the screens; nil before it and from "Get ready!" on
+
   local function enter(player)
     local count = 0
     for _ in pairs(racers) do count = count + 1 end
     local racer = { player = player, passed = 0, vehicle = course.vehicle, place = course.starts[count % #course.starts + 1].position }
     racers[player.id] = racer
-    player:banner("Drive through the flags in order. Stuck? Get out, and you're back at the last one")
-    show_next(racer)
+    if quiet_until then                                -- joined while the others wait
+      player:banner(INTRO)
+      quiet_until = time.now() + 4
+    end
     drive(racer)
     player:anchor()                                    -- holds the vehicle too, until "Go!"
   end
@@ -156,13 +161,19 @@ modes.register{ on_start = function()
     return true
   end
   task.wait(1)                                         -- players.joined has now run for everyone here
+  players.banner(INTRO)                                -- once for everyone: split screen would show it twice
+  quiet_until = time.now() + 4                         -- a screen shows one banner at a time, for 3.5 s
   local latest = time.now() + START_SECONDS
-  while not all_seated() and time.now() < latest do task.wait(0.5) end
+  while (not all_seated() or time.now() < quiet_until) and time.now() < latest do task.wait(0.5) end
+  quiet_until = nil
   players.banner("Get ready!")
   task.wait(5)
   started = true
   players.banner("Go!")
-  for _, racer in pairs(racers) do racer.player:release() end
+  for _, racer in pairs(racers) do
+    racer.player:release()
+    show_next(racer)                                   -- after "Go!": without mods it's a banner too
+  end
 
   local finish_by, told = time.now() + RACE_SECONDS, false
   while next(racers) and time.now() < finish_by do

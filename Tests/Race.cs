@@ -417,6 +417,36 @@ namespace ScriptPacks.Tests
             Expect.That(!s.Rig.S.Anchors.Holds(1), "held after a blocked podium");
         }
 
+        // Without the toolkit's line the status is a banner, and a screen shows one banner at a time, for 3.5 s: "Go!" is
+        // still read when the vehicles are let go.
+        [Case]
+        private static void RC18()
+        {
+            var s = Race(Course(), 2, before: x => { x.Host.NoToolkit.Add(1); x.Host.NoToolkit.Add(2); });
+            var released = new Dictionary<uint, double>();
+            for (int i = 0; i < 400; i++)
+            {
+                s.Seconds(0.1);
+                foreach (uint id in new uint[] { 1, 2 })
+                    if (!released.ContainsKey(id) && !s.Rig.S.Anchors.Holds(id)) released[id] = s.Host.Time;
+            }
+            foreach (uint id in new uint[] { 1, 2 })
+            {
+                Expect.That(released.ContainsKey(id), "player " + id + " is never let go" + s.Said());
+                double free = double.NegativeInfinity, go = double.NaN;
+                foreach (var banner in s.Host.Banners.Where(b => b.Target == null || b.Target == id))
+                {
+                    double shown = Math.Max(banner.At, free);
+                    free = shown + 3.5;
+                    if (banner.Text == "Go!") { go = shown; break; }
+                    Expect.That(!banner.Text.StartsWith("Checkpoint "), "player " + id + " reads the status before Go!" + s.Said());
+                }
+                Expect.That(Math.Abs(go - released[id]) <= 0.5, "player " + id + " reads Go! " + (go - released[id]) + " s after the release");
+                Expect.That(s.Host.Banners.Any(b => b.Target == id && b.Text.StartsWith("Checkpoint 1 of 3")), "no status for " + id + s.Said());
+            }
+            s.NoErrors();
+        }
+
         // A name that is no vehicle: one message with the marker and the value, and nothing starts.
         [Case]
         private static void RC17()
