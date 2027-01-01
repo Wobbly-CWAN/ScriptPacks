@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Reflection;
 using WobblyScript.Core;
 using WobblyScript.GateTests;
 using WobblyScriptUtilities;
@@ -139,36 +137,6 @@ namespace ScriptPacks.Tests
                 Expect.Equal(null, Host.Statuses.LastOrDefault(s => s.Id == id).Text, "status of " + id);
             }
             Expect.Equal(0, Host.Signs.Count, "camera signs left");
-        }
-    }
-
-    /// <summary>The folders of <c>packs/</c> and the other files built into the tests.</summary>
-    internal static class Packs
-    {
-        private static readonly Assembly Own = Assembly.GetExecutingAssembly();
-
-        public static IEnumerable<string> Ids => Names("packs/").Select(n => n.Substring(0, n.IndexOf('/'))).Distinct();
-
-        public static PackDir Dir(string id)
-        {
-            string prefix = "packs/" + id + "/";
-            var files = Names(prefix).ToDictionary(n => n, n => Bytes(prefix + n), StringComparer.Ordinal);
-            return new PackDir { Id = id, Folder = id, Where = prefix, Memory = files };
-        }
-
-        /// <summary>The names under a prefix, without it, in order.</summary>
-        public static IEnumerable<string> Names(string prefix) => Own.GetManifestResourceNames()
-            .Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).Select(n => n.Substring(prefix.Length))
-            .OrderBy(n => n, StringComparer.Ordinal);
-
-        public static byte[] Bytes(string name)
-        {
-            using (var stream = Own.GetManifestResourceStream(name))
-            {
-                var bytes = new MemoryStream();
-                stream.CopyTo(bytes);
-                return bytes.ToArray();
-            }
         }
     }
 }

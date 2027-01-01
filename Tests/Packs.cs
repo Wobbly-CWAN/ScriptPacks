@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using WobblyScript.Core;
@@ -149,6 +151,36 @@ namespace ScriptPacks.Tests
             Expect.Equal("out round", Events(200, 3, -2, true), "before the ring");
             Expect.Equal("in ring true", Events(200, 3, 2, true), "through the ring");
             Expect.Equal("in ring false", Events(200, 3, -2, false), "back through it");
+        }
+    }
+
+    /// <summary>The folders of <c>packs/</c> and the other files built into the tests.</summary>
+    internal static class Packs
+    {
+        private static readonly Assembly Own = Assembly.GetExecutingAssembly();
+
+        public static IEnumerable<string> Ids => Names("packs/").Select(n => n.Substring(0, n.IndexOf('/'))).Distinct();
+
+        public static PackDir Dir(string id)
+        {
+            string prefix = "packs/" + id + "/";
+            var files = Names(prefix).ToDictionary(n => n, n => Bytes(prefix + n), StringComparer.Ordinal);
+            return new PackDir { Id = id, Folder = id, Where = prefix, Memory = files };
+        }
+
+        /// <summary>The names under a prefix, without it, in order.</summary>
+        public static IEnumerable<string> Names(string prefix) => Own.GetManifestResourceNames()
+            .Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).Select(n => n.Substring(prefix.Length))
+            .OrderBy(n => n, StringComparer.Ordinal);
+
+        public static byte[] Bytes(string name)
+        {
+            using (var stream = Own.GetManifestResourceStream(name))
+            {
+                var bytes = new MemoryStream();
+                stream.CopyTo(bytes);
+                return bytes.ToArray();
+            }
         }
     }
 }
